@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Smart Circuit Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@500&family=Cairo:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f6fa;--grid:#dbe4ef;--ink:#12263f;--muted:#51647c;--card:#fff;--line:#c5d2e3;--accent:#e8a200;--accent-ink:#12263f;--ok:#0f7b5f;--err:#b3261e;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1b2c;--grid:#183049;--ink:#e8eef7;--muted:#9bb0c9;--card:#142740;--line:#2a4568;--accent:#f5b81c;--accent-ink:#0e1b2c;--ok:#4fd1a5;--err:#ff8a80}}
+:root[data-theme="dark"]{--bg:#0e1b2c;--grid:#183049;--ink:#e8eef7;--muted:#9bb0c9;--card:#142740;--line:#2a4568;--accent:#f5b81c;--accent-ink:#0e1b2c;--ok:#4fd1a5;--err:#ff8a80}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;color:var(--ink);font-family:Inter,system-ui,Arial,sans-serif;line-height:1.65;min-height:100vh}
+main{max-width:760px;margin:0 auto;padding:28px 16px 48px}
+.law{display:inline-block;font-family:"JetBrains Mono",monospace;background:var(--accent);color:var(--accent-ink);font-size:1.3rem;padding:2px 14px;border-radius:6px;margin-bottom:12px}
+h1{font-size:clamp(1.9rem,6vw,3rem);font-weight:700;margin:0 0 6px;line-height:1.15;letter-spacing:-.02em}
+.sub{color:var(--muted);margin:0 0 22px;max-width:60ch}
+.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.tabs button{flex:1;min-width:100px;font:inherit;font-weight:500;padding:9px 10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.panel{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:20px}
+.panel[hidden]{display:none}
+h2{font-size:1.15rem;margin:0 0 4px}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:520px){.row{grid-template-columns:1fr}}
+label{display:block;font-weight:500;font-size:.95rem}
+label small{color:var(--muted);font-weight:400}
+input,textarea{width:100%;font:inherit;padding:9px 10px;margin-top:4px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+textarea{min-height:90px;resize:vertical}
+.hint{color:var(--muted);font-size:.92rem;margin:8px 0 14px}
+.go{font:inherit;font-weight:700;background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;padding:10px 22px;cursor:pointer}
+.ghost{font:inherit;background:none;border:1.5px solid var(--line);color:var(--ink);border-radius:8px;padding:9px 16px;cursor:pointer;margin-left:8px}
+.res{margin-top:18px}
+.ans{font-family:"JetBrains Mono",monospace;font-size:1.3rem;color:var(--ok)}
+.err{color:var(--err);font-weight:500}
+.ok{color:var(--ok);font-weight:700}
+ol.steps{padding-left:22px;margin:10px 0 0}
+ol.steps li{margin-bottom:6px}
+.eq{font-family:"JetBrains Mono",monospace;font-size:.92em}
+.list .r{display:flex;gap:8px;margin-bottom:8px}
+.list .r input{margin:0}
+.add{margin:0 0 12px}
+svg.dia{width:100%;height:auto;margin-top:14px;border:1.5px dashed var(--line);border-radius:8px;background:var(--bg)}
+svg.dia text{fill:var(--ink);font-family:"JetBrains Mono",monospace;font-size:13px}
+.sw{stroke:var(--ink);stroke-width:2.5;fill:none}
+.box{fill:var(--card);stroke:var(--accent);stroke-width:3}
+.note{margin-top:22px;color:var(--muted);font-size:.85rem}
+.score{font-family:"JetBrains Mono",monospace;margin-top:12px}
+/* ---- refined layout: 8px spacing scale, radius 10 (controls) / 16 (panels) ---- */
+body{background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);-webkit-mask-image:none}
+main{max-width:820px;padding:24px 16px 56px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:40px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:1.05rem}
+.brand svg{display:block}
+.theme{width:44px;padding:0;font-size:1.2rem}
+.laws{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.laws span{font-family:"JetBrains Mono",monospace;font-size:.95rem;background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:4px 14px}
+.laws span:first-child{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:500}
+h1{font-size:clamp(2.1rem,7vw,3.4rem);margin-bottom:12px}
+.sub{font-size:1.1rem;margin-bottom:32px}
+.tabs{flex-wrap:nowrap;overflow-x:auto;gap:4px;padding:4px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;margin-bottom:16px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:1 0 auto;min-width:0;height:40px;padding:0 16px;border:0;background:transparent;border-radius:10px;white-space:nowrap;color:var(--muted)}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+.panel{border-radius:16px;padding:24px;box-shadow:0 1px 0 var(--line),0 12px 32px -20px rgba(18,38,63,.35)}
+@media(max-width:520px){.panel{padding:16px}}
+h2{font-size:1.3rem;margin:0 0 8px;padding-left:12px;border-left:5px solid var(--accent);line-height:1.2}
+.panel>.hint:first-of-type{margin-top:0}
+.hint{margin:8px 0 16px}
+.row{gap:16px}
+label{font-size:.92rem;color:var(--ink)}
+label small{display:inline-block;margin-left:4px}
+input,textarea{height:44px;margin-top:8px;border-radius:10px;font-family:"JetBrains Mono",monospace;font-size:1rem}
+textarea{height:auto;min-height:110px;font-family:inherit}
+input:focus,textarea:focus{border-color:var(--accent)}
+.go,.ghost{height:44px;border-radius:10px;padding:0 20px;font-size:1rem;margin:0}
+.go{box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.go:active{transform:translateY(1px);box-shadow:none}
+.go+.ghost{margin-left:8px}
+.ghost:hover{border-color:var(--accent)}
+.list .r{gap:8px;margin-bottom:8px}
+.list .r .ghost{width:44px;padding:0;flex:none}
+.add{margin:8px 0 16px!important}
+.res{margin-top:24px;padding-top:24px;border-top:1.5px dashed var(--line)}
+.res:empty{display:none}
+.ans{background:color-mix(in srgb,var(--accent) 16%,var(--card));border-left:5px solid var(--accent);border-radius:10px;padding:12px 16px;color:var(--ink);font-weight:500;margin-bottom:16px}
+ol.steps{list-style:none;counter-reset:s;padding:0;margin:0 0 16px}
+ol.steps li{counter-increment:s;position:relative;padding-left:40px;margin-bottom:12px;min-height:28px}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:.85rem;font-weight:700}
+svg.dia{margin:0 0 24px;border-radius:10px}
+.res p{margin:8px 0}
+.note{text-align:center;margin-top:32px}
+.row.r4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:520px){.row.r4{grid-template-columns:1fr 1fr}}
+.ghost+.ghost{margin-left:8px}
+@media(max-width:520px){.ghost+.ghost{margin-left:0;margin-top:8px}}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-family:"JetBrains Mono",monospace;font-size:.9rem}
+th,td{border-bottom:1.5px solid var(--line);padding:8px;text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:500}
+.seg{display:inline-flex;gap:4px;padding:4px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);margin:0 8px 12px 0}
+.seg button{font:inherit;height:36px;padding:0 14px;border:0;border-radius:8px;background:transparent;color:var(--muted);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.qtext{font-size:1.15rem;font-weight:500;margin:12px 0 8px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.opts button{font:inherit;font-family:"JetBrains Mono",monospace;height:48px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer}
+.opts button:hover:not(:disabled){border-color:var(--accent)}
+.opts button.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--card))}
+.opts button.bad{border-color:var(--err);background:color-mix(in srgb,var(--err) 18%,var(--card))}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.stats span{font-family:"JetBrains Mono",monospace;font-size:.85rem;border:1.5px solid var(--line);border-radius:999px;padding:4px 12px;background:var(--bg)}
+
+.top .btns{display:flex;gap:8px}
+.theme.lang{width:auto;padding:0 14px;font-size:1rem}
+input[type=range]{height:auto;padding:0;border:0;background:none;accent-color:var(--accent);margin-top:8px}
+.srow{display:flex;gap:8px;align-items:flex-end;margin-bottom:8px}
+.srow label{flex:1}
+.srow .ghost{width:44px;padding:0}
+#smDia svg{transition:opacity .2s}
+#smDia.off svg{opacity:.35}
+.meters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.meters span{font-family:"JetBrains Mono",monospace;font-size:.9rem;background:color-mix(in srgb,var(--accent) 16%,var(--card));border:1.5px solid var(--line);border-radius:10px;padding:6px 12px}
+svg.dia{direction:ltr}
+.eq{direction:ltr;unicode-bidi:isolate}
+[dir=rtl] body{font-family:"Cairo",Inter,system-ui,Arial,sans-serif}
+[dir=rtl] h1{letter-spacing:0}
+[dir=rtl] h2{padding-left:0;padding-right:12px;border-left:0;border-right:5px solid var(--accent)}
+[dir=rtl] ol.steps li{padding-left:0;padding-right:40px}
+[dir=rtl] ol.steps li::before{left:auto;right:0}
+[dir=rtl] .go+.ghost,[dir=rtl] .ghost+.ghost{margin-left:0;margin-right:8px}
+[dir=rtl] .ans{border-left:0;border-right:5px solid var(--accent)}
+[dir=rtl] label small{margin-left:0;margin-right:4px}
+[dir=rtl] .seg{margin:0 0 12px 8px}
+[dir=rtl] input:not([type=range]){direction:ltr;text-align:left}
+[dir=rtl] textarea{direction:rtl;text-align:right;font-family:inherit}
+[dir=rtl] .laws,[dir=rtl] .stats,[dir=rtl] .meters{direction:rtl}
+@media(max-width:520px){[dir=rtl] .ghost+.ghost{margin-right:0}}
+
+select{width:100%;font:inherit;height:44px;margin-top:8px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:0 8px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.tools .ghost,.tools .go{margin:0!important}
+.edit{min-height:44px;margin:12px 0;color:var(--muted)}
+.edit label{color:var(--ink)}
+#bdSvg{touch-action:none;user-select:none;-webkit-user-select:none;margin:0}
+#bdSvg .part{cursor:grab}
+#bdSvg .body{stroke:var(--ink);stroke-width:2.5;fill:none;stroke-linejoin:round}
+#bdSvg .part.sel .body{stroke:var(--accent);stroke-width:3.5}
+#bdSvg .term{fill:var(--card);stroke:var(--ink);stroke-width:2}
+#bdSvg .term.on{fill:var(--accent)}
+#bdSvg .wire{stroke:var(--ink);stroke-width:2.5;fill:none;stroke-linejoin:round}
+#bdSvg .wire.sel{stroke:var(--accent);stroke-width:4}
+#lbSel{flex-wrap:wrap}
+.qbox{margin-top:16px;padding-top:16px;border-top:1.5px dashed var(--line)}
+.qbox .opts{grid-template-columns:1fr;margin-bottom:8px}
+.qbox .opts button{height:auto;min-height:44px;padding:8px 12px;font-family:inherit;text-align:start}
+[dir=rtl] .tools{direction:rtl}
+
+/* ===== v2 design system: tokens ===== */
+:root[data-theme="dark"]{--bg:#101827;--grid:#16233a;--ink:#e8eef7;--muted:#93a7c2;--card:#182438;--line:#26395a;--accent:#24B8D5;--accent-ink:#06222b;--ok:#16A36A;--err:#ef6b6b;--warn:#E8A442;--side:#0c1422}
+:root[data-theme="light"]{--bg:#f1f5f9;--grid:#e3eaf3;--ink:#0f1b2d;--muted:#55657d;--card:#fff;--line:#d3dce8;--accent:#0ea5c4;--accent-ink:#031f27;--ok:#0f8a5a;--err:#c93a3a;--warn:#c98215;--side:#0c1422}
+body{font-family:Inter,system-ui,Arial,sans-serif}
+.ok{color:var(--ok)}
+.ans{border-left-color:var(--accent)}
+.go{color:var(--accent-ink)}
+/* ===== app shell ===== */
+.app{display:flex;min-height:100vh}
+.side{width:256px;flex:none;position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--side);color:#e8eef7;padding:16px 12px;display:flex;flex-direction:column;gap:2px;transition:width .2s;border-inline-end:1.5px solid #1b2c46}
+.side .brand{padding:4px 8px 12px;color:#fff}
+.side .grp{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:#7f93ad;padding:16px 12px 6px;font-weight:700}
+.nav{display:flex;align-items:center;gap:12px;width:100%;height:42px;padding:0 12px;border:0;background:transparent;color:#b6c4d8;border-radius:10px;font:inherit;cursor:pointer;text-align:start;margin:0}
+.nav:hover{background:#15233a;color:#fff}
+.nav.on{background:color-mix(in srgb,var(--accent) 18%,transparent);color:#fff;box-shadow:inset 3px 0 0 var(--accent)}
+[dir=rtl] .nav.on{box-shadow:inset -3px 0 0 var(--accent)}
+.ic{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.side.collapsed{width:72px}
+.side.collapsed .nav span,.side.collapsed .grp,.side.collapsed .brand span{display:none}
+.side.collapsed .nav{justify-content:center;padding:0}
+.content{flex:1;min-width:0}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;height:60px;padding:0 16px;background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1.5px solid var(--line)}
+.topbar .ttl{font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar .ghost{width:44px;padding:0;font-size:1.1rem;display:grid;place-items:center}
+.topbar .btns{display:flex;gap:8px}
+main{max-width:1000px;padding:24px 16px 56px}
+.scrim{display:none}
+.bottom{display:none}
+.tabs.sub{margin-bottom:16px}
+/* ===== dashboard ===== */
+.dh{margin-bottom:24px}
+.dcards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:24px 0}
+.dc{position:relative;text-align:start;font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:20px;cursor:pointer;min-height:132px;display:flex;flex-direction:column;justify-content:flex-end;gap:4px}
+.dc:hover{border-color:var(--accent);transform:translateY(-2px)}
+.dc .ic{position:absolute;top:16px;inset-inline-end:16px;width:26px;height:26px;color:var(--accent)}
+.dc b{font-size:1.1rem}.dc small{color:var(--muted)}
+.dgrid{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
+.box{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px}
+.box h3{margin:0 0 12px;font-size:1rem}
+.ql{display:flex;justify-content:space-between;align-items:center;width:100%;font:inherit;color:var(--ink);background:none;border:0;border-bottom:1.5px dashed var(--line);padding:12px 0;cursor:pointer;text-align:start}
+.ql:last-child{border-bottom:0}.ql:hover{color:var(--accent)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:12px}
+.tile b{display:block;font-family:"JetBrains Mono",monospace;font-size:1.3rem;color:var(--accent)}
+.tile small{color:var(--muted)}
+.news{margin:0;padding-inline-start:20px;color:var(--muted)}
+.badge{display:inline-block;font-size:.72rem;font-weight:700;border-radius:999px;padding:2px 10px;background:color-mix(in srgb,var(--accent) 18%,var(--card));color:var(--accent)}
+.badge.warn{background:color-mix(in srgb,var(--warn) 20%,var(--card));color:var(--warn)}
+.badge.ok{background:color-mix(in srgb,var(--ok) 20%,var(--card));color:var(--ok)}
+@media(max-width:1000px){.dcards{grid-template-columns:1fr 1fr}.dgrid{grid-template-columns:1fr}}
+@media(max-width:860px){
+ .side{position:fixed;top:0;bottom:0;inset-inline-start:0;height:auto;width:264px;z-index:60;transform:translateX(-100%);box-shadow:0 0 40px rgba(0,0,0,.5)}
+ [dir=rtl] .side{transform:translateX(100%)}
+ .side.open{transform:none!important}
+ .side.collapsed{width:264px}
+ .side.collapsed .nav span,.side.collapsed .grp,.side.collapsed .brand span{display:inline}
+ .side.collapsed .nav{justify-content:flex-start;padding:0 12px}
+ .scrim.show{display:block;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:55}
+ .bottom{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:40;background:var(--side);border-top:1.5px solid #1b2c46;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+ .bottom button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;font-size:.68rem;color:#9bb0c9;background:none;border:0;padding:6px 0;border-radius:10px;cursor:pointer}
+ .bottom button.on{color:var(--accent)}
+ main{padding-bottom:96px}
+}
+@media(max-width:520px){.dcards{gap:8px}.dc{min-height:112px;padding:16px}.tiles{grid-template-columns:1fr 1fr}}
+
+.xgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.xc{background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.xc:hover{border-color:var(--accent)}
+.xd{width:100%;border-radius:10px;overflow:hidden;background:var(--card)}
+.xd svg.dia{margin:0;border:0;border-radius:0;background:transparent}
+.xc .go{margin-top:auto}
+@media(max-width:560px){.xgrid{grid-template-columns:1fr}}
+
+.bdbar .ghost,.bdbar .go{margin:0!important}
+.bdbar .ghost:has(.ic){width:44px;padding:0;display:grid;place-items:center}
+.bdgrid{display:grid;grid-template-columns:160px 1fr 200px;gap:16px;align-items:start}
+.bdL{display:flex;flex-direction:column;gap:8px}.bdL .ghost{margin:0!important;width:100%;text-align:start;padding:0 12px}
+.bdC{min-width:0}.bdW{overflow:auto;border-radius:10px;border:1.5px solid var(--line);background:#0b1622;max-height:70vh}
+.bdW svg#bdSvg{border:0;border-radius:0;background:#0b1622;display:block;min-width:100%}
+#bdSvg text{fill:#e8eef7}#bdSvg .body,#bdSvg .wire{stroke:#e8eef7}#bdSvg .term{fill:#0b1622;stroke:#e8eef7}
+.bdinfo{display:flex;justify-content:space-between;color:var(--muted);font-family:"JetBrains Mono",monospace;font-size:.85rem;margin-top:8px}
+.bdR .edit{margin:0}
+@media(max-width:860px){.bdgrid{grid-template-columns:1fr}.bdL{flex-direction:row;flex-wrap:wrap}.bdL h3{width:100%}.bdL .ghost{width:auto}.bdR{order:3}.bdW svg#bdSvg{min-width:560px}}
+[hidden]{display:none!important}
+.seg:empty{display:none}
+.bdL .ghost{height:auto!important;min-height:44px;padding-top:8px!important;padding-bottom:8px!important}
+svg.dia text.halo{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+#ac .row+.row{margin-top:16px}
+.row.r5{grid-template-columns:repeat(5,1fr)}
+@media(max-width:700px){.row.r5{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:520px){.row.r5{grid-template-columns:1fr 1fr}}
+h3.acbh{margin:20px 0 8px;font-size:1rem}
+#ac h3.acx{margin:20px 0 8px;font-size:1rem}
+.leg{display:flex;flex-wrap:wrap;gap:16px;margin:8px 0 16px;font-family:"JetBrains Mono",monospace;font-size:.85rem}
+.leg i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-inline-end:6px;vertical-align:-2px}
+#auth{display:none;position:fixed;inset:0;z-index:100;overflow:auto;background:var(--bg);place-items:center;padding:16px}
+html[data-auth="out"] #auth{display:grid}
+html[data-auth="out"] .app,html[data-auth="out"] .bottom{display:none}
+.acard{width:100%;max-width:420px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:24px;display:grid;gap:12px;position:relative;margin:auto}
+.acard .lang{position:absolute;top:16px;inset-inline-end:16px;height:40px}
+.abrand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:1.1rem;margin-inline-end:80px}
+.atitle{font-size:1.5rem;font-weight:700;margin-top:4px}
+.aform{display:grid;gap:12px}
+.acard .seg{margin:0}
+.acard .go,.acard .ghost{margin:0}
+.who{font-size:.85rem;color:#b6c4d8;padding:0 12px 8px;word-break:break-all}
+.side.collapsed .who{display:none}
+</style>
+</head>
+<body>
+<script>try{var _u=JSON.parse(localStorage.getItem("scc.users")||"{}"),_s=localStorage.getItem("scc.session");document.documentElement.dataset.auth=_s&&_u[_s]?"in":"out"}catch(e){document.documentElement.dataset.auth="out"}</script>
+<div id="auth" role="dialog" aria-modal="true" aria-label="Sign in">
+  <div class="acard">
+    <button class="ghost theme lang" id="authLang" type="button" aria-label="Switch language">عربي</button>
+    <div class="abrand"><svg width="32" height="32" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="var(--accent)"/><path d="M15 5L8 15h5l-1 8 8-11h-5z" fill="var(--accent-ink)"/></svg><span>Smart Circuit</span></div>
+    <div class="atitle" id="aTitle">Sign in</div>
+    <p class="hint" id="aSub" style="margin:0">Sign in to continue to your workspace.</p>
+    <div class="seg" id="aTabs"><button type="button" data-a="in" aria-pressed="true">Sign in</button><button type="button" data-a="up" aria-pressed="false">Create account</button></div>
+    <div class="aform">
+      <label>Email<input id="aEmail" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false"></label>
+      <label>Password<input id="aPw" type="password" autocomplete="current-password"></label>
+      <label id="aPw2L" hidden>Confirm password<input id="aPw2" type="password" autocomplete="new-password"></label>
+      <button type="button" class="ghost" id="aShow" style="height:36px;width:auto;justify-self:start">Show password</button>
+      <div id="aErr" aria-live="polite"></div>
+      <button type="button" class="go" id="aGo">Sign in</button>
+    </div>
+    <p class="hint" style="margin:0">Demo mode: accounts are saved on this device only.</p>
+  </div>
+</div>
+<div class="app">
+<aside class="side" id="side" aria-label="Main navigation">
+  <div class="brand"><svg width="32" height="32" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="var(--accent)"/><path d="M15 5L8 15h5l-1 8 8-11h-5z" fill="var(--accent-ink)"/></svg><span>Smart Circuit</span></div>
+  <div class="grp">Main menu</div>
+  <button class="nav" data-p="dash"><i data-ic="grid"></i><span>Dashboard</span></button>
+  <button class="nav" data-p="calc"><i data-ic="calc"></i><span>Calculator</span></button>
+  <button class="nav" data-p="bd"><i data-ic="nodes"></i><span>Circuit Builder</span></button>
+  <button class="nav" data-p="lb"><i data-ic="flask"></i><span>Virtual Lab</span></button>
+  <button class="nav" data-p="sc"><i data-ic="scope"></i><span>Oscilloscope</span></button>
+  <button class="nav" data-p="ac"><i data-ic="wave"></i><span>AC Circuits</span></button>
+  <div class="grp">Learning</div>
+  <button class="nav" data-p="pr"><i data-ic="grad"></i><span>Practice</span></button>
+  <button class="nav" data-p="learn"><i data-ic="book"></i><span>Learn</span></button>
+  <button class="nav" data-p="rep"><i data-ic="report"></i><span>Reports</span></button>
+  <div class="grp">Settings</div>
+  <button class="nav" data-p="set"><i data-ic="gear"></i><span>Settings</span></button>
+  <button class="nav" data-p="help"><i data-ic="help"></i><span>Help &amp; Support</span></button>
+  <div class="grp">Account</div>
+  <div class="who" id="who"></div>
+  <button class="nav" id="logoutNav" type="button"><i data-ic="logout"></i><span>Log out</span></button>
+</aside>
+<div class="scrim" id="scrim"></div>
+<div class="content">
+<header class="topbar">
+  <button class="ghost" id="menuBtn" aria-label="Menu"><i data-ic="menu"></i></button>
+  <div class="ttl" id="pageTitle">Dashboard</div>
+  <div class="btns"><button class="ghost theme lang" id="langBtn" aria-label="Switch language" style="width:auto;padding:0 14px">عربي</button><button class="ghost theme" id="themeBtn" aria-label="Switch light or dark theme"><i data-ic="moon"></i></button></div>
+</header>
+<main>
+  <section id="dash">
+    <div class="dh">
+      <div class="laws"><span>I = V / R</span><span>V = I × R</span><span>P = V × I</span></div>
+      <h1>Smart Circuit Calculator</h1>
+      <p class="sub">Enter what you know. The calculator finds the unknown, shows every step, and draws the circuit.</p>
+    </div>
+    <h2>Welcome to Smart Circuit</h2>
+    <p class="hint">Your electrical engineering workspace</p>
+    <div class="dcards">
+      <button class="dc" data-p="bd"><i data-ic="nodes"></i><b>Circuit Builder</b><small>Design your circuit</small></button>
+      <button class="dc" data-p="calc"><i data-ic="calc"></i><b>Calculator</b><small>Electrical calculations</small></button>
+      <button class="dc" data-p="sc"><i data-ic="scope"></i><b>Oscilloscope</b><small>Analyze waveforms</small></button>
+      <button class="dc" data-p="lb"><i data-ic="flask"></i><b>Virtual Lab</b><small>Explore experiments</small></button>
+    </div>
+    <div class="dgrid">
+      <div class="box"><h3>Quick Access</h3>
+        <button class="ql" data-p="ohm"><span>Ohm's Law</span><span>↗</span></button>
+        <button class="ql" data-p="mx"><span>Series &amp; Parallel</span><span>↗</span></button>
+        <button class="ql" data-p="pr"><span>Practice Questions</span><span>↗</span></button>
+        <button class="ql" data-p="pw"><span>Power &amp; Energy</span><span>↗</span></button>
+        <button class="ql" data-p="ac"><span>AC Circuits</span><span>↗</span></button>
+      </div>
+      <div class="box"><h3>Your progress</h3><div class="tiles" id="dashStats"></div>
+        <p class="hint" id="dashRecent" style="margin:12px 0 0"></p></div>
+    </div>
+    <div class="box" style="margin-top:16px"><h3>What's New <span class="badge">NEW</span></h3>
+      <ul class="news"><li>New sidebar and dashboard</li><li>Experiment cards in the Virtual Lab</li><li>Triangle wave and Run / Stop / Single / Auto in the Oscilloscope</li><li>Undo, redo, zoom and grid in the Circuit Builder</li><li>New AC section: waveform values and series RLC with a phasor diagram</li><li>AC lecture tools: parallel, series-parallel, admittance and frequency effect</li></ul></div>
+  </section>
+
+  <div class="tabs sub" role="tablist" id="calcTabs" hidden>
+    <button role="tab" aria-selected="true" data-t="ohm">Ohm's Law</button>
+    <button role="tab" aria-selected="false" data-t="ser">Series</button>
+    <button role="tab" aria-selected="false" data-t="par">Parallel</button>
+    <button role="tab" aria-selected="false" data-t="mx">Mixed</button>
+    <button role="tab" aria-selected="false" data-t="sm">Simulator</button>
+    <button role="tab" aria-selected="false" data-t="pw">Power &amp; Energy</button>
+    <button role="tab" aria-selected="false" data-t="wp">Word problem</button>
+  </div>
+
+  <section class="panel" id="ohm" hidden>
+    <h2>Ohm's Law</h2>
+    <div class="row">
+      <label>Voltage V <small>(volts)</small><input id="v" inputmode="decimal" placeholder="e.g. 6"></label>
+      <label>Current I <small>(amps)</small><input id="i" inputmode="decimal"></label>
+      <label>Resistance R <small>(ohms)</small><input id="r" inputmode="decimal" placeholder="e.g. 3"></label>
+    </div>
+    <p class="hint">Fill in exactly two boxes and leave the third empty. Units like 4.7k, 500m or 2kΩ are understood.</p>
+    <button class="go" id="ohmGo">Calculate</button><button class="ghost" id="ohmEx">Try an example</button>
+    <div class="res" id="ohmOut" aria-live="polite"></div>
+  </section>
+
+  <section class="panel" id="ser" hidden>
+    <h2>Resistors in series</h2>
+    <p class="hint">Same current flows through every resistor. Resistances add up.</p>
+    <div class="list" id="serList"></div>
+    <button class="ghost add" data-add="ser">+ Add resistor</button>
+    <label>Battery voltage V <small>(optional, volts)</small><input id="serV" inputmode="decimal" placeholder="e.g. 6"></label>
+    <p></p><button class="go" data-calc="ser">Calculate</button>
+    <div class="res" id="serOut" aria-live="polite"></div>
+  </section>
+
+  <section class="panel" id="par" hidden>
+    <h2>Resistors in parallel</h2>
+    <p class="hint">Same voltage across every branch. Current splits between branches.</p>
+    <div class="list" id="parList"></div>
+    <button class="ghost add" data-add="par">+ Add resistor</button>
+    <label>Battery voltage V <small>(optional, volts)</small><input id="parV" inputmode="decimal" placeholder="e.g. 6"></label>
+    <p></p><button class="go" data-calc="par">Calculate</button>
+    <div class="res" id="parOut" aria-live="polite"></div>
+  </section>
+
+  <section class="panel" id="mx" hidden>
+    <h2>Mixed circuits</h2>
+    <p class="hint">Write the circuit in one line. Use <b>+</b> for series and <b>|</b> for parallel inside brackets. Example: <span class="eq">1 + (9 | 6)</span> is R1 in series with R2 and R3 in parallel.</p>
+    <label>Circuit<input id="mxIn" value="1 + (9 | 6)" spellcheck="false"></label>
+    <p></p>
+    <label>Battery voltage V <small>(optional)</small><input id="mxV" inputmode="decimal" value="10"></label>
+    <p></p><button class="go" id="mxGo">Calculate</button><button class="ghost" data-c="1 + (9 | 6)" data-v="10">Example 1</button><button class="ghost" data-c="(100 | 250) + (350 | 200)" data-v="24">Example 2</button>
+    <div class="res" id="mxOut" aria-live="polite"></div>
+  </section>
+
+  <section class="panel" id="sm" hidden>
+    <h2>Circuit simulator</h2>
+    <p class="hint">Build a circuit and change anything: the results update instantly. Drag the sliders, add resistors, switch between series and parallel, and turn the switch on or off.</p>
+    <div class="seg" id="smMode"><button data-m="ser" aria-pressed="true">Series</button><button data-m="par" aria-pressed="false">Parallel</button></div>
+    <button class="ghost" id="smSw" style="margin-bottom:12px">Switch: ON</button>
+    <label>Battery V <span class="eq" id="smVv">6 V</span><input type="range" id="smV" min="1" max="24" value="6"></label>
+    <div id="smRs" style="margin-top:12px"></div>
+    <button class="ghost add" id="smAdd">+ Add resistor</button>
+    <div id="smDia"></div>
+    <div id="smOut" aria-live="polite"></div>
+  </section>
+
+  <section class="panel" id="lb" hidden>
+    <h2>Virtual Electrical Lab</h2>
+    <p class="hint">Pick an experiment, change the values, and watch the results update. Then answer the short questions.</p>
+    <div class="seg" id="lbSel"></div>
+    <div id="lbBody"></div>
+  </section>
+
+  <section class="panel" id="bd" hidden>
+    <h2>Build Your Own Circuit</h2>
+    <p class="hint">Add components and drag them. Tap one terminal and then another to connect a wire. Tap a part to edit its value, then press Run to simulate.</p>
+    <div class="tools bdbar"><button class="ghost" id="bdUndo" aria-label="Undo"><i data-ic="undo"></i></button><button class="ghost" id="bdRedo" aria-label="Redo"><i data-ic="redo"></i></button><button class="ghost" id="bdZo" aria-label="Zoom out"><i data-ic="zout"></i></button><button class="ghost" id="bdZi" aria-label="Zoom in"><i data-ic="zin"></i></button><button class="ghost" id="bdGrid">Grid: ON</button><button class="ghost" id="bdDel">Delete</button><button class="ghost" id="bdSave">Save</button><button class="ghost" id="bdLoad">Load</button><button class="ghost" id="bdReset">Reset</button><button class="go" id="bdRun">Run</button></div>
+    <div class="bdgrid">
+      <aside class="box bdL"><h3>Components</h3><button class="ghost" data-part="bat">+ Battery</button><button class="ghost" data-part="res">+ Resistor</button><button class="ghost" data-part="sw">+ Switch</button><button class="ghost" id="bdExS">Series example</button><button class="ghost" id="bdExP">Parallel example</button></aside>
+      <div class="bdC"><div class="bdW" id="bdWrap"><svg id="bdSvg" class="dia" viewBox="0 0 640 380" aria-label="Circuit workspace"></svg></div><div class="bdinfo"><span id="bdZoomLbl">Zoom 100%</span><span id="bdGridLbl">Grid: ON</span></div></div>
+      <aside class="box bdR"><h3>Properties</h3><div class="edit" id="bdEdit"></div></aside>
+    </div>
+    <div class="box" style="margin-top:16px"><h3>Simulation Results</h3><div id="bdOut" aria-live="polite"></div></div>
+  </section>
+
+  <section class="panel" id="sc" hidden>
+    <h2>Virtual Oscilloscope</h2>
+    <p class="hint">Choose a signal, set the amplitude and frequency, and adjust Time/Div and Volt/Div like on a real oscilloscope. In RC mode CH1 is the input and CH2 is the capacitor voltage.</p>
+    <div class="seg" id="scSrc"><button data-s="dc" aria-pressed="false">DC</button><button data-s="sin" aria-pressed="true">Sine</button><button data-s="sq" aria-pressed="false">Square</button><button data-s="tri" aria-pressed="false">Triangle</button><button data-s="rc" aria-pressed="false">RC circuit</button></div>
+    <canvas id="scCv" width="640" height="400" role="img" aria-label="Oscilloscope screen" style="width:100%;height:auto;border-radius:10px;background:#0b1622;display:block"></canvas>
+    <div class="row r4" style="margin-top:16px">
+      <label>Amplitude (V)<input id="scA" inputmode="decimal" value="5"></label>
+      <label>Frequency (Hz)<input id="scF" inputmode="decimal" value="1000"></label>
+      <label>Time/Div<select id="scT"><option value="0.05">0.05 ms</option><option value="0.1">0.1 ms</option><option value="0.2" selected>0.2 ms</option><option value="0.5">0.5 ms</option><option value="1">1 ms</option><option value="2">2 ms</option><option value="5">5 ms</option><option value="10">10 ms</option><option value="20">20 ms</option><option value="50">50 ms</option></select></label>
+      <label>Volt/Div<select id="scV"><option value="0.5">0.5 V</option><option value="1">1 V</option><option value="2" selected>2 V</option><option value="5">5 V</option><option value="10">10 V</option></select></label>
+    </div>
+    <div class="row" id="scRC" hidden style="margin-top:16px">
+      <label>Resistance (Ω)<input id="scR" inputmode="decimal" value="1k"></label>
+      <label>Capacitance (µF)<input id="scC" inputmode="decimal" value="1"></label>
+    </div>
+    <div class="tools" style="margin-top:16px" id="scModes"><button class="go" data-sm="run">Run</button><button class="ghost" data-sm="stop">Stop</button><button class="ghost" data-sm="single">Single</button><button class="ghost" data-sm="auto">Auto</button><button class="ghost" id="scReset">Reset</button></div>
+    <div class="meters" id="scM" style="margin-top:16px" aria-live="off"></div>
+  </section>
+
+  <section class="panel" id="ac" hidden>
+    <h2>Alternating Current (AC)</h2>
+    <p class="hint">Study sine waves, series and parallel RC / RL / RLC circuits, series-parallel networks and the effect of frequency. Fill the values you know and press Calculate. Units like 4.7k and 500m are understood.</p>
+    <div class="seg" id="acMode" style="flex-wrap:wrap"><button data-m="wave" aria-pressed="true">Waveform</button><button data-m="rlc" aria-pressed="false">Series RLC</button><button data-m="par" aria-pressed="false">Parallel</button><button data-m="sp" aria-pressed="false">Series-Parallel</button><button data-m="fr" aria-pressed="false">Frequency</button></div>
+    <div id="acW">
+      <div class="row r4">
+        <label>Peak voltage Vp <small>(volts)</small><input id="acVp" inputmode="decimal" placeholder="e.g. 311"></label>
+        <label>RMS voltage Vrms <small>(volts)</small><input id="acVr" inputmode="decimal" value="220"></label>
+        <label>Frequency f <small>(Hz)</small><input id="acF" inputmode="decimal" value="50"></label>
+        <label>Phase φ <small>(degrees, optional)</small><input id="acPh" inputmode="decimal" placeholder="e.g. 30"></label>
+      </div>
+      <p class="hint">Fill exactly one of Vp and Vrms, then the frequency. The phase is optional.</p>
+      <button class="go" id="acWGo">Calculate</button><button class="ghost" id="acWEx">Try an example</button>
+      <div class="res" id="acWOut" aria-live="polite"></div>
+    </div>
+    <div id="acR" hidden>
+      <div class="row">
+        <label>Source voltage V <small>(RMS volts)</small><input id="acRV" inputmode="decimal"></label>
+        <label>Current I <small>(RMS amps, instead of V)</small><input id="acRI" inputmode="decimal"></label>
+        <label>Frequency f <small>(Hz)</small><input id="acRF" inputmode="decimal"></label>
+      </div>
+      <div class="row">
+        <label>Resistance R <small>(ohms)</small><input id="acRR" inputmode="decimal"></label>
+        <label>Inductance L <small>(mH)</small><input id="acRL" inputmode="decimal"></label>
+        <label>Capacitance C <small>(µF)</small><input id="acRC" inputmode="decimal"></label>
+      </div>
+      <div class="row">
+        <label>Reactance XL <small>(ohms, optional)</small><input id="acRXL" inputmode="decimal"></label>
+        <label>Reactance XC <small>(ohms, optional)</small><input id="acRXC" inputmode="decimal"></label>
+      </div>
+      <p class="hint">Give either the source voltage V or the current I. Enter L and C with the frequency, or type XL and XC directly in ohms. Leave unused boxes empty.</p>
+      <button class="go" id="acRGo">Calculate</button><button class="ghost" id="acREx">Try an example</button>
+      <div class="res" id="acROut" aria-live="polite"></div>
+    </div>
+    <div id="acP" hidden>
+      <div class="row">
+        <label>Source voltage V <small>(RMS volts)</small><input id="acPV" inputmode="decimal"></label>
+        <label>Frequency f <small>(Hz)</small><input id="acPF" inputmode="decimal"></label>
+      </div>
+      <div id="acPBox"></div>
+      <p class="hint">Each branch is a series chain of R, L and C. For a simple R ∥ C circuit put R in Branch 1 and C in Branch 2. Type XL or XC in ohms to use a reactance directly (the frequency is then not needed).</p>
+      <button class="go" id="acPGo">Calculate</button><button class="ghost" id="acPEx">Try an example</button>
+      <div class="res" id="acPOut" aria-live="polite"></div>
+    </div>
+    <div id="acS" hidden>
+      <div class="row">
+        <label>Source voltage V <small>(RMS volts)</small><input id="acSV" inputmode="decimal"></label>
+        <label>Frequency f <small>(Hz)</small><input id="acSF" inputmode="decimal"></label>
+      </div>
+      <div id="acSBox"></div>
+      <p class="hint">The series part Z₁ is in series with a parallel block made of two branches. Each branch is a series chain of R, L and C.</p>
+      <button class="go" id="acSGo">Calculate</button><button class="ghost" id="acSEx">Try an example</button>
+      <div class="res" id="acSOut" aria-live="polite"></div>
+    </div>
+    <div id="acQ" hidden>
+      <div class="row">
+        <label>Resistance R <small>(ohms)</small><input id="acQR" inputmode="decimal"></label>
+        <label>Inductance L <small>(mH)</small><input id="acQL" inputmode="decimal"></label>
+        <label>Capacitance C <small>(µF)</small><input id="acQC" inputmode="decimal"></label>
+      </div>
+      <div class="row">
+        <label>Frequencies <small>(Hz, separated by commas)</small><input id="acQList" placeholder="e.g. 10k, 20k, 30k"></label>
+      </div>
+      <p class="hint">See how XL, XC, Z and the phase angle change as the frequency goes up. Enter 2 to 6 frequencies.</p>
+      <button class="go" id="acQGo">Calculate</button><button class="ghost" id="acQEx">Try an example</button>
+      <div class="res" id="acQOut" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="pw" hidden>
+    <h2>Power &amp; Energy</h2>
+    <p class="hint">Fill any two of V, I, R and P. Add time to get energy and cost. Units like 4.7k, 500m or 2kΩ work too.</p>
+    <div class="row r4">
+      <label>V <small>(volts)</small><input id="pv" inputmode="decimal"></label>
+      <label>I <small>(amps)</small><input id="pi" inputmode="decimal"></label>
+      <label>R <small>(ohms)</small><input id="pr" inputmode="decimal"></label>
+      <label>P <small>(watts)</small><input id="pp" inputmode="decimal"></label>
+    </div>
+    <div class="row" style="margin-top:16px">
+      <label>Time t <small>(hours, optional)</small><input id="pt" inputmode="decimal" placeholder="e.g. 5"></label>
+      <label>Price per kWh <small>(optional)</small><input id="pc" inputmode="decimal" placeholder="e.g. 1.5"></label>
+    </div>
+    <p></p><button class="go" id="pwGo">Calculate</button><button class="ghost" id="pwEx">Try an example</button>
+    <div class="res" id="pwOut" aria-live="polite"></div>
+  </section>
+
+  <section class="panel" id="wp" hidden>
+    <h2>Describe the circuit in words</h2>
+    <p class="hint">Write a problem in English or Arabic with numbers and units (volts, amps, ohms, watts, hours). Say series or parallel when there are several resistors.</p>
+    <label>Your problem<textarea id="wpIn" placeholder="A 6 volt battery is connected to a 2 ohm and a 1 ohm resistor in series."></textarea></label>
+    <p></p><button class="go" id="wpGo">Solve</button><button class="ghost" id="wpEx">Try an example</button>
+    <div class="res" id="wpOut" aria-live="polite"></div>
+  </section>
+
+  <section class="panel" id="pr" hidden>
+    <h2>Smart Learning</h2>
+    <p class="hint">Pick a level and a style, then solve. Use a hint if you get stuck. Your progress is saved on this device.</p>
+    <div class="seg" id="prLvl"><button data-l="easy" aria-pressed="true">Easy</button><button data-l="medium" aria-pressed="false">Medium</button><button data-l="hard" aria-pressed="false">Hard</button></div>
+    <div class="seg" id="prMode"><button data-m="num" aria-pressed="true">Type the answer</button><button data-m="mcq" aria-pressed="false">Multiple choice</button></div>
+    <p class="qtext" id="prQ"></p>
+    <p class="hint" id="prHint"></p>
+    <div id="prNum"><label>Your answer <small id="prU"></small><input id="prA" inputmode="decimal"></label><p></p><button class="go" id="prCheck">Check answer</button><button class="ghost" id="prHintBtn">Hint</button><button class="ghost" id="prNext">New question</button></div>
+    <div id="prMcq" hidden><div class="opts" id="prOpts"></div><button class="ghost" id="prHintBtn2">Hint</button><button class="ghost" id="prNext2">New question</button></div>
+    <div class="res" id="prOut" aria-live="polite"></div>
+    <div class="stats" id="prStats"></div>
+    <button class="ghost" id="prReset" style="margin-top:16px">Reset progress</button>
+  </section>
+
+
+  <section class="panel" id="learn" hidden>
+    <h2>Learn</h2>
+    <p class="hint">The core rules in one place. Every calculator tab shows these steps for you.</p>
+    <div class="tw"><table><tr><th>Topic</th><th>Rule</th></tr>
+      <tr><td>Ohm's Law</td><td>V = I × R</td></tr>
+      <tr><td>Series</td><td>R = R₁ + R₂ + … · same current</td></tr>
+      <tr><td>Parallel</td><td>1/R = 1/R₁ + 1/R₂ + … · same voltage</td></tr>
+      <tr><td>Power</td><td>P = V × I = I²R = V²/R</td></tr>
+      <tr><td>Energy</td><td>E = P × t (kWh = kW × hours)</td></tr>
+      <tr><td>Divider</td><td>Vout = Vin × R₂ / (R₁ + R₂)</td></tr>
+      <tr><td>RC</td><td>τ = R × C · 63.2% after one τ</td></tr>
+      <tr><td>AC RMS</td><td>Vrms = Vp / √2 · Vp = Vrms × √2</td></tr>
+      <tr><td>Reactance</td><td>XL = 2πfL · XC = 1 / (2πfC)</td></tr>
+      <tr><td>Impedance</td><td>Z = √(R² + (XL − XC)²)</td></tr>
+      <tr><td>Resonance</td><td>f₀ = 1 / (2π√(LC))</td></tr>
+      <tr><td>AC power</td><td>P = V I cos φ · S = V I · Q = V I sin φ</td></tr>
+      <tr><td>Series RL</td><td>Z = R + jXL = √(R² + XL²) ∠ tan⁻¹(XL / R) · V leads I</td></tr>
+      <tr><td>Series RC</td><td>Z = R − jXC = √(R² + XC²) ∠ −tan⁻¹(XC / R) · V lags I</td></tr>
+      <tr><td>Admittance</td><td>Y = 1 / Z = G + jB · G = 1/R · BC = 1/XC · BL = 1/XL</td></tr>
+      <tr><td>Parallel RC</td><td>Itot = IR + jIC · θ = tan⁻¹(IC / IR) · I leads V</td></tr>
+      <tr><td>Parallel RL</td><td>Itot = IR − jIL · θ = −tan⁻¹(IL / IR) · I lags V</td></tr>
+      <tr><td>Series-parallel</td><td>Ztot = Z₁ + Z₂ · Z₂ = 1 / Y₂</td></tr></table></div>
+    <p></p><button class="go" data-p="pr">Practice Questions</button>
+  </section>
+
+  <section class="panel" id="rep" hidden>
+    <h2>Reports</h2>
+    <p class="hint">Your practice results on this device.</p>
+    <div class="tiles" id="repStats"></div>
+    <div class="tw" style="margin-top:16px" id="repTbl"></div>
+  </section>
+
+  <section class="panel" id="set" hidden>
+    <h2>Settings</h2>
+    <p class="hint">Theme and language are saved on this device.</p>
+    <div class="tools"><button class="ghost" id="setLang">Language: English / عربي</button><button class="ghost" id="setTheme">Light / Dark</button><button class="ghost" id="setClear">Clear saved data</button><button class="ghost" id="setOut">Log out</button></div>
+    <div class="res" id="setOut" aria-live="polite"></div>
+  </section>
+
+  <section class="panel" id="help" hidden>
+    <h2>Help &amp; Support</h2>
+    <ol class="steps"><li>Pick a tool from the side menu.</li><li>In the Calculator fill the values you know and press Calculate.</li><li>In the Builder tap one terminal and then another to connect a wire.</li><li>Units like 4.7k, 500m and 2kΩ are understood everywhere.</li></ol>
+  </section>
+
+  <p class="note">Results are rounded to 3 decimal places. Built for learning and revision.</p>
+</main>
+</div></div>
+<nav class="bottom" id="bottom"><button data-p="dash"><i data-ic="grid"></i><span>Dashboard</span></button><button data-p="calc"><i data-ic="calc"></i><span>Calculator</span></button><button data-p="bd"><i data-ic="nodes"></i><span>Builder</span></button><button data-p="lb"><i data-ic="flask"></i><span>Lab</span></button><button data-p="sc"><i data-ic="scope"></i><span>Scope</span></button></nav>
+
+<script>
+const $=id=>document.getElementById(id);
+const fmt=n=>{const a=Math.abs(n);if(n===0)return"0";if(a<0.001||a>=1e7)return n.toExponential(2);return String(Math.round(n*1000)/1000)};
+const MUL={k:1e3,K:1e3,M:1e6,m:1e-3,u:1e-6,"µ":1e-6};
+const num=s=>{s=(s||"").trim().replace(",",".");if(s==="")return null;
+  const m=s.match(/^(\d*\.?\d+)\s*([kKMmuµ]?)\s*(?:volts?|amps?|ohms?|[VvAaΩ])?$/i);
+  return m?+m[1]*(MUL[m[2]]||1):NaN};
+const E=t=>`<span class="eq">${t}</span>`;
+const err=m=>`<p class="err">${m}</p>`;
+
+/* ---------- diagrams ---------- */
+function bat(x,y){return `<line class="sw" x1="${x-18}" x2="${x+18}" y1="${y-6}" y2="${y-6}"/><line class="sw" x1="${x-9}" x2="${x+9}" y1="${y+6}" y2="${y+6}" stroke-width="5"/><text x="${x+26}" y="${y+4}">+ –</text>`}
+function rbox(x,y,label){return `<rect class="box" x="${x-32}" y="${y-13}" width="64" height="26" rx="4"/><text x="${x}" y="${y+4}" text-anchor="middle">${label}</text>`}
+function diagram(type,rs,V){
+  const n=rs.length,lab=(r,k)=>`R${k+1}=${fmt(r)}Ω`;
+  if(type==="ser"){
+    let s=`<svg class="dia" viewBox="0 0 640 130" role="img" aria-label="Series circuit"><path class="sw" d="M40 30H600V100H40V71M40 59V30"/>${bat(40,65)}<rect x="22" y="56" width="36" height="18" fill="var(--bg)"/>${bat(40,65)}`;
+    rs.forEach((r,k)=>s+=rbox(120+(k+.5)*(440/n),30,lab(r,k)));
+    if(V!=null)s+=`<text x="70" y="69">${fmt(V)}V</text>`;
+    return s+"</svg>";
+  }
+  const H=50+46*n;let s=`<svg class="dia" viewBox="0 0 640 ${H}" role="img" aria-label="Parallel circuit"><path class="sw" d="M40 30V${H/2-6}M40 ${H/2+6}V${H-20}M600 30V${H-20}"/><rect x="22" y="${H/2-9}" width="36" height="18" fill="var(--bg)"/>${bat(40,H/2)}`;
+  rs.forEach((r,k)=>{const y=30+k*46;s+=`<path class="sw" d="M40 ${y}H600"/>${rbox(320,y,lab(r,k))}`});
+  if(V!=null)s+=`<text x="70" y="${H/2+4}">${fmt(V)}V</text>`;
+  return s+"</svg>";
+}
+
+/* ---------- solvers (return HTML) ---------- */
+function ohm(V,I,R){
+  const f=[V,I,R].filter(x=>x!==null);
+  if(f.some(x=>isNaN(x)||x<0))return err("Use positive numbers, like 4.7k, 500m or 2kΩ.");
+  if(f.length!==2)return err("Fill exactly two boxes. Leave the third one empty.");
+  let h;
+  if(V===null){const x=I*R;h=`<div class="ans">V = ${fmt(x)} V</div><ol class="steps"><li>The unknown is voltage, so use ${E("V = I × R")}</li><li>Substitute: ${E(`V = ${fmt(I)} × ${fmt(R)}`)}</li><li>Result: ${E(`V = ${fmt(x)} V`)}</li></ol>`;V=x}
+  else if(I===null){if(R===0)return err("Resistance cannot be zero here.");const x=V/R;h=`<div class="ans">I = ${fmt(x)} A</div><ol class="steps"><li>The unknown is current, so use ${E("I = V / R")}</li><li>Substitute: ${E(`I = ${fmt(V)} / ${fmt(R)}`)}</li><li>Result: ${E(`I = ${fmt(x)} A`)}</li></ol>`;I=x}
+  else{if(I===0)return err("Current cannot be zero here.");const x=V/I;h=`<div class="ans">R = ${fmt(x)} Ω</div><ol class="steps"><li>The unknown is resistance, so use ${E("R = V / I")}</li><li>Substitute: ${E(`R = ${fmt(V)} / ${fmt(I)}`)}</li><li>Result: ${E(`R = ${fmt(x)} Ω`)}</li></ol>`;R=x}
+  return h+`<p class="hint">Power: ${E(`P = V × I = ${fmt(V*I)} W`)}</p>`;
+}
+function combo(t,rs,V){
+  if(rs.length<2||rs.some(x=>isNaN(x)||x<=0))return err("Enter at least two resistances, all greater than zero.");
+  let R,h;
+  if(t==="ser"){R=rs.reduce((a,b)=>a+b,0);
+    h=`<div class="ans">R total = ${fmt(R)} Ω</div><ol class="steps"><li>In series, resistances add: ${E("R = R₁ + R₂ + …")}</li><li>Substitute: ${E("R = "+rs.map(fmt).join(" + "))}</li><li>Result: ${E(`R = ${fmt(R)} Ω`)}</li></ol>`;
+  }else{const inv=rs.reduce((a,b)=>a+1/b,0);R=1/inv;
+    h=`<div class="ans">R total = ${fmt(R)} Ω</div><ol class="steps"><li>In parallel, add the reciprocals: ${E("1/R = 1/R₁ + 1/R₂ + …")}</li><li>Substitute: ${E("1/R = "+rs.map(x=>"1/"+fmt(x)).join(" + ")+" = "+fmt(inv))}</li><li>Invert: ${E(`R = 1 / ${fmt(inv)} = ${fmt(R)} Ω`)}</li><li>The total is always smaller than the smallest resistor.</li></ol>`;
+  }
+  if(V!=null&&!isNaN(V)&&V>0){
+    h+=`<p><b>Total current:</b> ${E(`I = V / R = ${fmt(V)} / ${fmt(R)} = ${fmt(V/R)} A`)}</p>`;
+    if(t==="ser")h+=`<p class="hint">Voltage drops: ${rs.map((x,k)=>`V${k+1} = ${fmt(V/R*x)} V`).join(", ")}</p>`;
+    else h+=`<p class="hint">Branch currents: ${rs.map((x,k)=>`I${k+1} = ${fmt(V/x)} A`).join(", ")}</p>`;
+    h+=`<p class="hint">Total power: ${E(`P = ${fmt(V*V/R)} W`)}</p>`;
+  }
+  return diagram(t,rs,V)+h;
+}
+
+/* ---------- icons ---------- */
+const IC={grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+calc:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h.01"/>',
+nodes:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/><path d="M10 6.5h4a3 3 0 0 1 3 3V14"/>',
+flask:'<path d="M10 2v7.5L4 20a1.5 1.5 0 0 0 1.3 2h13.4A1.5 1.5 0 0 0 20 20l-6-10.5V2M8.5 2h7"/>',
+scope:'<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 13l3-4 3 3 4-5M8 21h8"/>',
+wave:'<path d="M2 12c2-7 4-7 6 0s4 7 6 0 4-7 6 0"/>',
+grad:'<path d="M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5"/>',
+book:'<path d="M2 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v14a2 2 0 0 1 2-2h8z"/>',
+report:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 17v-3M12 17v-6M16 17v-2"/>',
+gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+help:'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>',
+menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+undo:'<path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/>',redo:'<path d="M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/>',
+zin:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/>',zout:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M8 11h6"/>'};
+const icons=r=>(r||document).querySelectorAll("[data-ic]").forEach(e=>{if(!e.firstChild)e.outerHTML=`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[e.dataset.ic]||""}</svg>`});
+icons();
+
+/* ---------- theme ---------- */
+const setTheme=t=>{document.documentElement.dataset.theme=t;try{localStorage.setItem("scc.theme",t)}catch(e){}};
+try{const t=localStorage.getItem("scc.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}
+const flipTheme=()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
+$("themeBtn").onclick=flipTheme;
+
+/* ---------- navigation (sidebar + dashboard + sub-tabs) ---------- */
+const T=["dash","ohm","ser","par","mx","sm","pw","wp","lb","bd","sc","ac","pr","learn","rep","set","help"];
+const CALC=["ohm","ser","par","mx","sm","pw","wp"];
+let lastCalc="ohm",curPage="dash";
+function nav(p){
+  if(p==="calc")p=lastCalc;
+  if(CALC.includes(p))lastCalc=p;
+  curPage=p;
+  T.forEach(t=>{const e=$(t);if(e)e.hidden=t!==p});
+  $("calcTabs").hidden=!CALC.includes(p);
+  document.querySelectorAll("#calcTabs button").forEach(x=>x.setAttribute("aria-selected",x.dataset.t===p));
+  const g=CALC.includes(p)?"calc":p;
+  document.querySelectorAll(".nav,.bottom button").forEach(x=>x.classList.toggle("on",x.dataset.p===g));
+  const n=document.querySelector('.nav[data-p="'+g+'"] span');
+  $("pageTitle").textContent=n?n.textContent:"";
+  closeSide();
+  if(p==="dash")dashRefresh();if(p==="rep")repRefresh();
+  window.scrollTo(0,0);
+}
+const isMob=()=>matchMedia("(max-width:860px)").matches;
+function closeSide(){$("side").classList.remove("open");$("scrim").classList.remove("show")}
+$("menuBtn").onclick=()=>{if(isMob()){$("side").classList.toggle("open");$("scrim").classList.toggle("show")}else $("side").classList.toggle("collapsed")};
+$("scrim").onclick=closeSide;
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-p]");if(b&&!b.closest("#calcTabs"))nav(b.dataset.p)});
+document.querySelectorAll("#calcTabs button").forEach(b=>b.onclick=()=>nav(b.dataset.t));
+
+function dashRefresh(){
+  const a=["easy","medium","hard"].reduce((s,k)=>({r:s.r+prog[k].right,t:s.t+prog[k].total}),{r:0,t:0});
+  $("dashStats").innerHTML=`<div class="tile"><b>${prog.points}</b><small>Points</small></div><div class="tile"><b>${prog.best}</b><small>Best streak</small></div><div class="tile"><b>${a.t?Math.round(100*a.r/a.t)+"%":"–"}</b><small>Accuracy</small></div>`;
+  let d=null;try{d=JSON.parse(localStorage.getItem("scc.circuit")||"null")}catch(e){}
+  $("dashRecent").textContent=d&&d.c?"Last saved circuit: "+d.c.length+" parts, "+d.w.length+" wires":"No saved circuits yet.";
+}
+function repRefresh(){
+  const a=["easy","medium","hard"].reduce((s,k)=>({r:s.r+prog[k].right,t:s.t+prog[k].total}),{r:0,t:0});
+  $("repStats").innerHTML=`<div class="tile"><b>${prog.points}</b><small>Points</small></div><div class="tile"><b>${a.t}</b><small>Questions</small></div><div class="tile"><b>${a.t?Math.round(100*a.r/a.t)+"%":"–"}</b><small>Accuracy</small></div>`;
+  $("repTbl").innerHTML=`<table><tr><th>Level</th><th>Right</th><th>Total</th><th>%</th></tr>${["easy","medium","hard"].map(k=>`<tr><td>${k[0].toUpperCase()+k.slice(1)}</td><td>${prog[k].right}</td><td>${prog[k].total}</td><td>${prog[k].total?Math.round(100*prog[k].right/prog[k].total):"–"}</td></tr>`).join("")}</table>`;
+}
+$("setLang").onclick=()=>$("langBtn").click();
+$("setTheme").onclick=flipTheme;
+$("setClear").onclick=()=>{try{["scc.progress","scc.circuit"].forEach(k=>localStorage.removeItem(k))}catch(e){}$("setOut").innerHTML='<p class="ok">Saved data cleared. Reload the page.</p>'};
+
+/* ---------- Ohm tab ---------- */
+const runOhm=()=>$("ohmOut").innerHTML=ohm(num($("v").value),num($("i").value),num($("r").value));
+$("ohmGo").onclick=runOhm;
+$("ohmEx").onclick=()=>{$("v").value="6";$("i").value="";$("r").value="3";runOhm()};
+
+/* ---------- series / parallel tabs ---------- */
+function addRow(t,val){
+  const d=document.createElement("div");d.className="r";
+  d.innerHTML=`<input inputmode="decimal" placeholder="Resistance (Ω)" value="${val||""}" aria-label="Resistance in ohms"><button class="ghost" style="margin:0" aria-label="Remove">✕</button>`;
+  d.querySelector("button").onclick=()=>{if($(t+"List").children.length>2)d.remove()};
+  $(t+"List").appendChild(d);
+}
+["ser","par"].forEach(t=>{addRow(t,"2");addRow(t,t==="ser"?"1":"2")});
+document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>addRow(b.dataset.add));
+document.querySelectorAll("[data-calc]").forEach(b=>b.onclick=()=>{
+  const t=b.dataset.calc,rs=[...$(t+"List").querySelectorAll("input")].map(i=>num(i.value));
+  $(t+"Out").innerHTML=rs.some(x=>x===null)?err("Fill in every resistance box."):combo(t,rs,num($(t+"V").value));
+});
+
+/* ---------- mixed circuits ---------- */
+function parseMix(s){
+  s=s.replace(/\s+/g,"");let p=0,n=0;const peek=()=>s[p];
+  function alt(){const l=[ser()];while(peek()==="|"){p++;l.push(ser())}return l.length===1?l[0]:{t:"p",c:l}}
+  function ser(){const l=[atom()];while(peek()==="+"){p++;l.push(atom())}return l.length===1?l[0]:{t:"s",c:l}}
+  function atom(){
+    if(peek()==="("){p++;const x=alt();if(peek()!==")")throw 0;p++;return x}
+    const q=p;while(p<s.length&&!"+|()".includes(s[p]))p++;
+    const v=num(s.slice(q,p));if(v===null||isNaN(v)||v<=0)throw 0;
+    return {t:"r",v,id:++n};
+  }
+  const x=alt();if(p!==s.length)throw 0;return x;
+}
+function eqR(x,st){
+  if(x.t==="r"){x.R=x.v;return x.v}
+  const rs=x.c.map(c=>eqR(c,st));let R;
+  if(x.t==="s"){R=rs.reduce((a,b)=>a+b,0);st.push("Series: "+rs.map(fmt).join(" + ")+" = "+fmt(R)+" Ω")}
+  else{R=1/rs.reduce((a,b)=>a+1/b,0);st.push("Parallel: 1 / ("+rs.map(r=>"1/"+fmt(r)).join(" + ")+") = "+fmt(R)+" Ω")}
+  x.R=R;return R;
+}
+function dist(x,V,I,out){
+  if(x.t==="r"){out.push({id:x.id,R:x.v,V,I});return}
+  if(x.t==="s")x.c.forEach(c=>dist(c,I*c.R,I,out));
+  else x.c.forEach(c=>dist(c,V,V/c.R,out));
+}
+function mixed(){
+  const o=$("mxOut");let tree;
+  try{tree=parseMix($("mxIn").value)}catch(e){o.innerHTML=err("I could not read that circuit. Use + for series and | inside brackets for parallel, for example: 1 + (9 | 6)");return}
+  const st=[],R=eqR(tree,st);
+  let h=`<div class="ans">R total = ${fmt(R)} Ω</div><ol class="steps">${st.map(x=>`<li>${E(x)}</li>`).join("")}</ol>`;
+  const V=num($("mxV").value);
+  if(V!==null){
+    if(isNaN(V)||V<=0){o.innerHTML=err("Battery voltage must be a positive number.");return}
+    const I=V/R,out=[];dist(tree,V,I,out);out.sort((a,b)=>a.id-b.id);
+    h+=`<p><b>Total current:</b> ${E(`I = ${fmt(V)} / ${fmt(R)} = ${fmt(I)} A`)}</p><p><b>Total power:</b> ${E(`P = ${fmt(V*I)} W`)}</p><div class="tw"><table><tr><th></th><th>R (Ω)</th><th>V (V)</th><th>I (A)</th><th>P (W)</th></tr>${out.map(r=>`<tr><td>R${r.id}</td><td>${fmt(r.R)}</td><td>${fmt(r.V)}</td><td>${fmt(r.I)}</td><td>${fmt(r.V*r.I)}</td></tr>`).join("")}</table></div>`;
+  }
+  o.innerHTML=h;
+}
+$("mxGo").onclick=mixed;
+document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{$("mxIn").value=b.dataset.c;$("mxV").value=b.dataset.v;mixed()});
+
+/* ---------- power & energy ---------- */
+function power(){powerCore($("pwOut"),num($("pv").value),num($("pi").value),num($("pr").value),num($("pp").value),num($("pt").value),num($("pc").value))}
+function powerCore(o,V,I,R,P,t,c){
+  const f=[V,I,R,P].filter(x=>x!==null);
+  if(f.some(x=>isNaN(x)||x<=0)){o.innerHTML=err("Use positive numbers, like 4.7k, 500m or 2kΩ.");return}
+  if(f.length!==2){o.innerHTML=err("Fill exactly two of V, I, R and P.");return}
+  const g=fmt;let st;
+  if(V!==null&&I!==null){R=V/I;P=V*I;st=[["R = V / I",`${g(V)} / ${g(I)} = ${g(R)} Ω`],["P = V × I",`${g(V)} × ${g(I)} = ${g(P)} W`]]}
+  else if(V!==null&&R!==null){I=V/R;P=V*V/R;st=[["I = V / R",`${g(V)} / ${g(R)} = ${g(I)} A`],["P = V² / R",`${g(V)}² / ${g(R)} = ${g(P)} W`]]}
+  else if(I!==null&&R!==null){V=I*R;P=I*I*R;st=[["V = I × R",`${g(I)} × ${g(R)} = ${g(V)} V`],["P = I² × R",`${g(I)}² × ${g(R)} = ${g(P)} W`]]}
+  else if(P!==null&&V!==null){I=P/V;R=V*V/P;st=[["I = P / V",`${g(P)} / ${g(V)} = ${g(I)} A`],["R = V² / P",`${g(V)}² / ${g(P)} = ${g(R)} Ω`]]}
+  else if(P!==null&&I!==null){V=P/I;R=P/(I*I);st=[["V = P / I",`${g(P)} / ${g(I)} = ${g(V)} V`],["R = P / I²",`${g(P)} / ${g(I)}² = ${g(R)} Ω`]]}
+  else{V=Math.sqrt(P*R);I=Math.sqrt(P/R);st=[["V = √(P × R)",`√(${g(P)} × ${g(R)}) = ${g(V)} V`],["I = √(P / R)",`√(${g(P)} / ${g(R)}) = ${g(I)} A`]]}
+  let h=`<div class="ans">V = ${g(V)} V · I = ${g(I)} A<br>R = ${g(R)} Ω · P = ${g(P)} W</div><ol class="steps">${st.map(x=>`<li>${E(x[0])}<br>${E(x[1])}</li>`).join("")}</ol>`;
+  if(t!==null){
+    if(isNaN(t)||t<=0){o.innerHTML=err("Time must be a positive number of hours.");return}
+    const Wh=P*t,kWh=Wh/1000;
+    h+=`<p><b>Energy:</b> ${E("E = P × t")}</p><p>${E(`E = ${g(P)} W × ${g(t)} h = ${g(Wh)} Wh = ${g(kWh)} kWh`)}</p><p>${E(`E = ${g(P)} W × ${g(t*3600)} s = ${g(Wh*3600)} J`)}</p>`;
+    if(c!==null&&!isNaN(c)&&c>=0)h+=`<p><b>Cost:</b> ${E(`${g(kWh)} kWh × ${g(c)} = ${g(kWh*c)}`)}</p>`;
+  }
+  o.innerHTML=h;
+}
+$("pwGo").onclick=power;
+$("pwEx").onclick=()=>{["pv","pi","pr","pp"].forEach(i=>$(i).value="");$("pv").value="220";$("pr").value="55";$("pt").value="5";$("pc").value="1.5";power()};
+
+/* ---------- word problem ---------- */
+function solveText(txt){
+  txt=txt.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/٫/g,".");
+  let c=null;const pm=txt.match(/(\d*\.?\d+)\s*(?:per|\/|لكل)\s*(?:kwh|كيلوواط)/i);
+  if(pm){c=parseFloat(pm[1]);txt=txt.replace(pm[0]," ")}
+  const re=/(\d*\.?\d+)\s*(k|m)?\s*(volts?|v|فولت|amperes?|amps?|a|أمبير|امبير|ohms?|Ω|أوم|اوم|watts?|w|واط|hours?|hrs?|h|ساعات|ساعة)(?![A-Za-z])/gi;
+  let V=null,I=null,P=null,t=null,rs=[],m;
+  while((m=re.exec(txt))){
+    let x=parseFloat(m[1]);const p=(m[2]||"").toLowerCase(),u=m[3].toLowerCase(),k=p==="k"?1e3:p==="m"?1e-3:1;
+    if(/^(v|volt|فولت)/.test(u))V=x*k;
+    else if(/^(a|amp|أمبير|امبير)/.test(u))I=x*k;
+    else if(/^(ohm|ω|أوم|اوم)/.test(u))rs.push(x*(p==="k"?1e3:1));
+    else if(/^(w|watt|واط)/.test(u))P=x*k;
+    else t=x*(p?1:1);
+  }
+  const mode=/parallel|توازي/i.test(txt)?"par":/series|توالي/i.test(txt)?"ser":null;
+  const seen=[V!==null&&"V = "+fmt(V)+" V",I!==null&&"I = "+fmt(I)+" A",rs.length&&"R = "+rs.map(fmt).join(", ")+" Ω",P!==null&&"P = "+fmt(P)+" W",t!==null&&"t = "+fmt(t)+" h",c!==null&&"price = "+fmt(c),rs.length>1&&mode&&(mode==="ser"?"Series connection":"Parallel connection")].filter(Boolean);
+  const head=seen.length?`<p class="hint"><b>Detected:</b> ${seen.join(" · ")}</p>`:"";
+  if(rs.length>=2){if(!mode)return head+err("I found several resistors. Please say whether they are in series or parallel.");return head+combo(mode,rs,V)}
+  if(P!==null||t!==null){
+    const R=rs.length?rs[0]:null;
+    if([V,I,R,P].filter(x=>x!==null).length!==2)return head+err("For power problems give exactly two of voltage, current, resistance and power.");
+    const o={};powerCore(o,V,I,R,P,t,c);return head+o.innerHTML;
+  }
+  if(rs.length===1)return head+ohm(V,I,rs[0]);
+  if(V!==null&&I!==null)return head+ohm(V,I,null);
+  return head+err("I could not find enough values. Include numbers with units, for example: 6 volts, 2 ohms, 3 amps.");
+}
+$("wpGo").onclick=()=>$("wpOut").innerHTML=solveText($("wpIn").value);
+$("wpEx").onclick=()=>{const ex=lang==="ar"?["بطارية 12 فولت متوصلة بمقاومتين 4 أوم و12 أوم على التوازي","سخان 220 فولت مقاومته 55 أوم يعمل 5 ساعات وسعر الكيلوواط ساعة 1.5"]:["A 12 volt battery is connected to a 4 ohm and a 12 ohm resistor in parallel.","A heater on 220 volts with a 55 ohm element runs 5 hours at 1.5 per kWh."];wpI=(wpI+1)%2;$("wpIn").value=ex[wpI];$("wpGo").click()};
+let wpI=1;
+
+/* ---------- smart learning ---------- */
+const PAIRS=[[2,2],[3,6],[4,4],[6,6],[6,12],[4,12],[10,15],[20,30],[12,12],[10,40]];
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const parR=(a,b)=>a*b/(a+b);
+const GEN={
+easy:[
+ ()=>{const R=pick([2,3,4,5,10,20]),I=pick([1,2,3,5]);return{t:`A current of ${I} A flows through a ${R} Ω resistor. Find the voltage across it.`,u:"V",a:I*R,h:"Voltage equals current times resistance.",s:["V = I × R",`V = ${I} × ${R} = ${I*R} V`],w:[R/I,I+R]}},
+ ()=>{const R=pick([2,3,4,5,10,20]),I=pick([1,2,3,5]),V=R*I;return{t:`A ${V} V battery is connected to a ${R} Ω resistor. Find the current.`,u:"A",a:I,h:"Current equals voltage divided by resistance.",s:["I = V / R",`I = ${V} / ${R} = ${I} A`],w:[V*R,V-R]}},
+ ()=>{const R=pick([2,3,4,5,10,20]),I=pick([1,2,3,5]),V=R*I;return{t:`The voltage is ${V} V and the current is ${I} A. Find the resistance.`,u:"Ω",a:R,h:"Resistance equals voltage divided by current.",s:["R = V / I",`R = ${V} / ${I} = ${R} Ω`],w:[V*I,I/V]}}
+],
+medium:[
+ ()=>{const rs=[ri(1,20),ri(1,20),ri(1,20)],T=rs[0]+rs[1]+rs[2];return{t:`Three resistors of ${rs.join(" Ω, ")} Ω are connected in series. Find the total resistance.`,u:"Ω",a:T,h:"In series, resistances simply add up.",s:["R = R₁ + R₂ + R₃",`R = ${rs.join(" + ")} = ${T} Ω`],w:[1/rs.reduce((x,y)=>x+1/y,0),T-1]}},
+ ()=>{const p=pick(PAIRS),R=parR(p[0],p[1]);return{t:`Two resistors of ${p[0]} Ω and ${p[1]} Ω are connected in parallel. Find the total resistance.`,u:"Ω",a:R,h:"Add the reciprocals, then flip the result.",s:["1/R = 1/R₁ + 1/R₂",`1/R = 1/${p[0]} + 1/${p[1]} = ${fmt(1/R)}`,`R = 1 / ${fmt(1/R)} = ${fmt(R)} Ω`],w:[p[0]+p[1],(p[0]+p[1])/2]}},
+ ()=>{const V=pick([6,12,24,220]),I=pick([0.5,1,2,5]);return{t:`A device runs on ${V} V and draws ${I} A. Find its power.`,u:"W",a:V*I,h:"Power equals voltage times current.",s:["P = V × I",`P = ${V} × ${I} = ${fmt(V*I)} W`],w:[V/I,V+I]}}
+],
+hard:[
+ ()=>{const R1=ri(1,10),p=pick(PAIRS),pr=parR(p[0],p[1]),Req=R1+pr,k=pick([1,2,3]),V=Req*k;return{t:`R1 = ${R1} Ω is in series with R2 = ${p[0]} Ω and R3 = ${p[1]} Ω in parallel. The battery is ${V} V. Find the total current.`,u:"A",a:k,h:"First reduce the parallel part, then add R1, then use I = V / R.",s:[`Parallel part: 1 / (1/${p[0]} + 1/${p[1]}) = ${fmt(pr)} Ω`,`R total = ${R1} + ${fmt(pr)} = ${fmt(Req)} Ω`,`I = V / R = ${V} / ${fmt(Req)} = ${k} A`],w:[V/(R1+p[0]+p[1]),V/R1]}},
+ ()=>{const P=pick([100,500,1000,2000]),t=pick([2,5,10]),c=pick([1,2]),A=P*t/1000*c;return{t:`An appliance of ${P} W runs for ${t} hours. Electricity costs ${c} per kWh. Find the cost.`,u:"",a:A,h:"Convert watts to kilowatts, then multiply by hours and price.",s:["E = P × t",`E = ${P/1000} kW × ${t} h = ${fmt(P*t/1000)} kWh`,`Cost = ${fmt(P*t/1000)} × ${c} = ${fmt(A)}`],w:[P*t*c,P*t/1000]}},
+ ()=>{const I=pick([2,3,5]),R=pick([2,4,10]);return{t:`A ${R} Ω resistor carries a current of ${I} A. Find the power it dissipates.`,u:"W",a:I*I*R,h:"Use the power formula that contains I and R.",s:["P = I² × R",`P = ${I}² × ${R} = ${I*I*R} W`],w:[I*R,I*I+R]}}
+]};
+let prog={points:0,streak:0,best:0,easy:{right:0,total:0},medium:{right:0,total:0},hard:{right:0,total:0}};
+try{const x=JSON.parse(localStorage.getItem("scc.progress")||"null");if(x&&x.easy&&x.medium&&x.hard)prog=x}catch(e){}
+const save=()=>{try{localStorage.setItem("scc.progress",JSON.stringify(prog))}catch(e){}};
+let lvl="easy",pmode="num",q=null,answered=false,hinted=false;
+function stats(){
+  const acc=k=>prog[k].total?Math.round(100*prog[k].right/prog[k].total)+"%":"–";
+  $("prStats").innerHTML=`<span>Points: ${prog.points}</span><span>Streak: ${prog.streak} (best ${prog.best})</span><span>Easy: ${prog.easy.right}/${prog.easy.total} · ${acc("easy")}</span><span>Medium: ${prog.medium.right}/${prog.medium.total} · ${acc("medium")}</span><span>Hard: ${prog.hard.right}/${prog.hard.total} · ${acc("hard")}</span>`;
+}
+function finish(ok){
+  if(answered)return;answered=true;
+  const pts=({easy:10,medium:20,hard:30}[lvl])/(hinted?2:1),S=prog[lvl];
+  S.total++;
+  if(ok){S.right++;prog.streak++;prog.best=Math.max(prog.best,prog.streak);prog.points+=pts}else prog.streak=0;
+  save();
+  $("prOut").innerHTML=(ok?`<p class="ok">Correct! +${pts} points</p>`:`<p class="err">Not quite. The answer is ${fmt(q.a)} ${q.u}.</p>`)+`<p><b>Step by step</b></p><ol class="steps">${q.s.map(x=>`<li>${E(x)}</li>`).join("")}</ol>`;
+  stats();
+}
+function newQ(){
+  q=pick(GEN[lvl])();answered=false;hinted=false;
+  $("prQ").textContent=q.t;$("prHint").textContent="";$("prOut").innerHTML="";
+  $("prNum").hidden=pmode!=="num";$("prMcq").hidden=pmode!=="mcq";
+  $("prA").value="";$("prU").textContent=q.u?`(${q.u})`:"";
+  if(pmode==="mcq"){
+    const seen=new Set([fmt(q.a)]),opts=[q.a];
+    [...q.w,q.a*2,q.a/2,q.a+1,q.a*3,q.a+2,q.a*10].forEach(v=>{if(opts.length<4&&v>0&&isFinite(v)&&!seen.has(fmt(v))){seen.add(fmt(v));opts.push(v)}});
+    opts.sort(()=>Math.random()-.5);
+    const box=$("prOpts");
+    box.innerHTML=opts.map(v=>`<button>${fmt(v)} ${q.u}</button>`).join("");
+    box.querySelectorAll("button").forEach((b,i)=>b.onclick=()=>{
+      if(answered)return;
+      const ok=fmt(opts[i])===fmt(q.a);
+      box.querySelectorAll("button").forEach((x,j)=>{x.disabled=true;if(fmt(opts[j])===fmt(q.a))x.classList.add("good");else if(j===i)x.classList.add("bad")});
+      finish(ok);
+    });
+  }
+}
+function showHint(){if(!answered){hinted=true;$("prHint").textContent="Hint: "+q.h}}
+$("prCheck").onclick=()=>{
+  const a=num($("prA").value);
+  if(a===null||isNaN(a)){$("prOut").innerHTML=err("Type a number first, for example 12 or 4.7k.");return}
+  finish(Math.abs(a-q.a)<=Math.max(Math.abs(q.a)*0.01,1e-9));
+};
+$("prA").addEventListener("keydown",e=>{if(e.key==="Enter")$("prCheck").click()});
+["prHintBtn","prHintBtn2"].forEach(i=>$(i).onclick=showHint);
+["prNext","prNext2"].forEach(i=>$(i).onclick=newQ);
+document.querySelectorAll("#prLvl button").forEach(b=>b.onclick=()=>{lvl=b.dataset.l;document.querySelectorAll("#prLvl button").forEach(x=>x.setAttribute("aria-pressed",x===b));newQ()});
+document.querySelectorAll("#prMode button").forEach(b=>b.onclick=()=>{pmode=b.dataset.m;document.querySelectorAll("#prMode button").forEach(x=>x.setAttribute("aria-pressed",x===b));newQ()});
+$("prReset").onclick=()=>{prog={points:0,streak:0,best:0,easy:{right:0,total:0},medium:{right:0,total:0},hard:{right:0,total:0}};save();stats()};
+newQ();stats();
+
+/* ---------- circuit simulator ---------- */
+let sim={V:6,on:true,mode:"ser",rs:[10,20]};
+function simList(){
+  const L=$("smRs");
+  L.innerHTML=sim.rs.map((r,i)=>`<div class="srow"><label>R${i+1} <span class="eq" id="smv${i}">${r} Ω</span><input type="range" min="1" max="100" value="${r}" data-i="${i}"></label><button class="ghost" data-del="${i}" aria-label="Remove">✕</button></div>`).join("");
+  L.querySelectorAll("input").forEach(el=>el.oninput=()=>{const i=+el.dataset.i;sim.rs[i]=+el.value;$("smv"+i).textContent=el.value+" Ω";simCalc()});
+  L.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{if(sim.rs.length>1){sim.rs.splice(+b.dataset.del,1);simList();simCalc()}});
+}
+function simCalc(){
+  const {V,on,mode,rs}=sim;
+  const R=mode==="ser"?rs.reduce((a,b)=>a+b,0):1/rs.reduce((a,b)=>a+1/b,0);
+  const I=on?V/R:0;
+  const rows=rs.map(r=>mode==="ser"?{R:r,I,V:I*r}:{R:r,V:on?V:0,I:on?V/r:0});
+  $("smDia").innerHTML=diagram(mode,rs,V);$("smDia").classList.toggle("off",!on);
+  $("smOut").innerHTML=`<div class="meters"><span>Ammeter: ${fmt(I)} A</span><span>Voltmeter: ${fmt(on?V:0)} V</span><span>R total: ${fmt(R)} Ω</span><span>Power: ${fmt(V*I)} W</span></div><div class="tw"><table><tr><th></th><th>R (Ω)</th><th>V (V)</th><th>I (A)</th><th>P (W)</th></tr>${rows.map((r,i)=>`<tr><td>R${i+1}</td><td>${fmt(r.R)}</td><td>${fmt(r.V)}</td><td>${fmt(r.I)}</td><td>${fmt(r.V*r.I)}</td></tr>`).join("")}</table></div>`;
+}
+$("smV").oninput=()=>{sim.V=+$("smV").value;$("smVv").textContent=sim.V+" V";simCalc()};
+$("smSw").onclick=()=>{sim.on=!sim.on;$("smSw").textContent="Switch: "+(sim.on?"ON":"OFF");simCalc()};
+$("smAdd").onclick=()=>{if(sim.rs.length<6){sim.rs.push(10);simList();simCalc()}};
+document.querySelectorAll("#smMode button").forEach(b=>b.onclick=()=>{sim.mode=b.dataset.m;document.querySelectorAll("#smMode button").forEach(x=>x.setAttribute("aria-pressed",x===b));simCalc()});
+simList();simCalc();
+
+/* ---------- language (English / Arabic) ---------- */
+const AR={
+"Smart Circuit Calculator":"حاسبة الدوائر الكهربائية الذكية",
+"Enter what you know. The calculator finds the unknown, shows every step, and draws the circuit.":"اكتب ما تعرفه، وستحسب الحاسبة المجهول وتشرح كل خطوة وترسم الدائرة.",
+"Ohm's Law":"قانون أوم","Series":"التوالي","Parallel":"التوازي","Mixed circuits":"دوائر مختلطة","Mixed":"مختلطة","Simulator":"المحاكي","Power & Energy":"القدرة والطاقة","Word problem":"مسألة كلامية","Practice":"تدريب",
+"Resistors in series":"مقاومات على التوالي","Resistors in parallel":"مقاومات على التوازي","Circuit simulator":"محاكي الدوائر","Describe the circuit in words":"صف الدائرة بالكلام","Smart Learning":"التعلّم الذكي",
+"Fill in exactly two boxes and leave the third empty. Units like 4.7k, 500m or 2kΩ are understood.":"املأ خانتين فقط واترك الثالثة فاضية. الوحدات مثل 4.7k و500m و2kΩ مفهومة.",
+"Same current flows through every resistor. Resistances add up.":"نفس التيار يمر في كل المقاومات، والمقاومات تُجمع.",
+"Same voltage across every branch. Current splits between branches.":"نفس الجهد على كل فرع، والتيار ينقسم بين الفروع.",
+"Write the circuit in one line. Use":"اكتب الدائرة في سطر واحد. استخدم",
+"for series and":"للتوالي و",
+"inside brackets for parallel. Example:":"داخل الأقواس للتوازي. مثال:",
+"is R1 in series with R2 and R3 in parallel.":"يعني R1 على التوالي مع R2 وR3 على التوازي.",
+"Build a circuit and change anything: the results update instantly. Drag the sliders, add resistors, switch between series and parallel, and turn the switch on or off.":"ابنِ دائرة وغيّر أي شيء: النتائج تتحدث فورًا. حرّك المنزلقات، وأضف مقاومات، وبدّل بين التوالي والتوازي، وشغّل المفتاح أو افصله.",
+"Fill any two of V, I, R and P. Add time to get energy and cost. Units like 4.7k, 500m or 2kΩ work too.":"املأ أي قيمتين من V وI وR وP. أضف الزمن لتحصل على الطاقة والتكلفة. الوحدات مثل 4.7k و500m و2kΩ مقبولة.",
+"Write a problem in English or Arabic with numbers and units (volts, amps, ohms, watts, hours). Say series or parallel when there are several resistors.":"اكتب مسألة بالعربي أو الإنجليزي بأرقام ووحدات (فولت، أمبير، أوم، واط، ساعات). وقل توالي أو توازي لو فيه أكثر من مقاومة.",
+"Pick a level and a style, then solve. Use a hint if you get stuck. Your progress is saved on this device.":"اختر المستوى والأسلوب ثم احلّ. استخدم التلميح لو احتجت. تقدمك محفوظ على هذا الجهاز.",
+"Results are rounded to 3 decimal places. Built for learning and revision.":"النتائج مقرّبة لـ3 أرقام عشرية. مصمم للتعلم والمراجعة.",
+"Voltage V":"الجهد V","Current I":"التيار I","Resistance R":"المقاومة R","Battery voltage V":"جهد البطارية V","Battery V":"البطارية V","Time t":"الزمن t","Price per kWh":"سعر الكيلوواط ساعة","Your problem":"مسألتك","Your answer":"إجابتك","Circuit":"الدائرة",
+"(volts)":"(فولت)","(amps)":"(أمبير)","(ohms)":"(أوم)","(watts)":"(واط)","(optional, volts)":"(اختياري، فولت)","(hours, optional)":"(ساعات، اختياري)","(optional)":"(اختياري)",
+"+ Add resistor":"+ أضف مقاومة","Calculate":"احسب","Try an example":"جرّب مثالًا","Example 1":"مثال 1","Example 2":"مثال 2","Solve":"حل","Check answer":"تحقق من الإجابة","Hint:":"تلميح:","Hint":"تلميح","New question":"سؤال جديد","Reset progress":"إعادة ضبط التقدم",
+"Easy":"سهل","Medium":"متوسط","Hard":"صعب","Type the answer":"اكتب الإجابة","Multiple choice":"اختيار من متعدد",
+"Switch":"المفتاح","ON":"شغّال","OFF":"فاصل","Ammeter":"الأميتر","Voltmeter":"الفولتميتر",
+"R total":"المقاومة الكلية","Series:":"توالي:","Parallel:":"توازي:","Series connection":"توصيل توالي","Parallel connection":"توصيل توازي","Detected:":"فهمت من المسألة:",
+"Total current:":"التيار الكلي:","Total power:":"القدرة الكلية:","Voltage drops:":"هبوط الجهد:","Branch currents:":"تيارات الفروع:","Power:":"القدرة:","Energy:":"الطاقة:","Cost:":"التكلفة:",
+"The unknown is voltage, so use":"المجهول هو الجهد، فنستخدم","The unknown is current, so use":"المجهول هو التيار، فنستخدم","The unknown is resistance, so use":"المجهول هو المقاومة، فنستخدم",
+"Substitute:":"نعوّض:","Result:":"الناتج:","In series, resistances add:":"في التوالي نجمع المقاومات:","In parallel, add the reciprocals:":"في التوازي نجمع مقلوب المقاومات:","Invert:":"نقلب الناتج:",
+"The total is always smaller than the smallest resistor.":"المقاومة الكلية دائمًا أصغر من أصغر مقاومة.",
+"Use positive numbers, like 4.7k, 500m or 2kΩ.":"استخدم أرقامًا موجبة، مثل 4.7k أو 500m أو 2kΩ.",
+"Fill exactly two boxes. Leave the third one empty.":"املأ خانتين فقط واترك الثالثة فاضية.",
+"Resistance cannot be zero here.":"المقاومة لا يمكن أن تساوي صفر هنا.","Current cannot be zero here.":"التيار لا يمكن أن يساوي صفر هنا.",
+"Enter at least two resistances, all greater than zero.":"اكتب مقاومتين على الأقل، وكلها أكبر من صفر.","Fill in every resistance box.":"املأ كل خانات المقاومة.",
+"I could not read that circuit. Use + for series and | inside brackets for parallel, for example: 1 + (9 | 6)":"لم أستطع قراءة الدائرة. استخدم + للتوالي و | داخل الأقواس للتوازي، مثل: 1 + (9 | 6)",
+"Battery voltage must be a positive number.":"جهد البطارية لازم يكون رقمًا موجبًا.","Time must be a positive number of hours.":"الزمن لازم يكون عدد ساعات موجبًا.",
+"Fill exactly two of V, I, R and P.":"املأ قيمتين فقط من V وI وR وP.",
+"I found several resistors. Please say whether they are in series or parallel.":"لقيت أكثر من مقاومة. قل لو هي على التوالي أو التوازي.",
+"For power problems give exactly two of voltage, current, resistance and power.":"في مسائل القدرة أعطني قيمتين فقط من الجهد والتيار والمقاومة والقدرة.",
+"I could not find enough values. Include numbers with units, for example: 6 volts, 2 ohms, 3 amps.":"لم أجد قيمًا كافية. اكتب أرقامًا مع وحدات، مثل: 6 فولت، 2 أوم، 3 أمبير.",
+"Type a number first, for example 12 or 4.7k.":"اكتب رقمًا أولًا، مثل 12 أو 4.7k.",
+"Lab":"المعمل","Builder":"البناء","Scope":"الأوسيلوسكوب",
+"Virtual Electrical Lab":"المعمل الكهربائي الافتراضي","Build Your Own Circuit":"ابنِ دائرتك","Virtual Oscilloscope":"الأوسيلوسكوب الافتراضي",
+"Pick an experiment, change the values, and watch the results update. Then answer the short questions.":"اختر تجربة وغيّر القيم وشاهد النتائج تتحدث، ثم أجب عن الأسئلة القصيرة.",
+"Add components and drag them. Tap one terminal and then another to connect a wire. Tap a part to edit its value, then press Run to simulate.":"أضف العناصر وحرّكها. المس طرفًا وبعده طرفًا آخر لتوصيل سلك. المس أي عنصر لتعديل قيمته، ثم اضغط تشغيل للمحاكاة.",
+"Choose a signal, set the amplitude and frequency, and adjust Time/Div and Volt/Div like on a real oscilloscope. In RC mode CH1 is the input and CH2 is the capacitor voltage.":"اختر الإشارة وحدّد السعة والتردد وعدّل Time/Div وVolt/Div كما في جهاز حقيقي. في وضع RC القناة CH1 هي الدخل وCH2 جهد المكثف.",
+"+ Battery":"+ بطارية","+ Resistor":"+ مقاومة","+ Switch":"+ مفتاح","Series example":"مثال توالي","Parallel example":"مثال توازي",
+"Delete":"حذف","Run":"تشغيل","Pause":"إيقاف مؤقت","Reset Experiment":"إعادة التجربة","Reset":"إعادة ضبط","Save":"حفظ","Load":"تحميل",
+"Tap a component to edit its value.":"المس عنصرًا لتعديل قيمته.","Wire selected. Press Delete.":"تم تحديد سلك. اضغط حذف.",
+"Add a battery first.":"أضف بطارية أولًا.","Short circuit or conflicting sources. Check the wires.":"دائرة قصر أو مصادر متعارضة. افحص الأسلاك.",
+"The circuit is open, so no current flows. Check the wires and the switch.":"الدائرة مفتوحة فلا يمر تيار. افحص الأسلاك والمفتاح.",
+"Saved on this device.":"تم الحفظ على هذا الجهاز.","Nothing saved yet.":"لا توجد دائرة محفوظة.","Loaded.":"تم التحميل.","Could not save here.":"تعذّر الحفظ هنا.",
+"Part":"العنصر","Amplitude (V)":"السعة (V)","Frequency (Hz)":"التردد (Hz)","Resistance (Ω)":"المقاومة (Ω)","Capacitance (µF)":"السعة الكهربائية (µF)",
+"Sine":"جيبية","Square":"مربعة","RC circuit":"دائرة RC","Frequency":"التردد","Period":"الزمن الدوري","Peak-to-Peak":"من القمة للقمة","Minimum":"الأدنى","Maximum":"الأعلى","Time constant":"ثابت الزمن",
+"Goal:":"الهدف:","Laws used:":"القوانين المستخدمة:","Not quite.":"مش بالظبط.",
+"Correct!":"صح!","points":"نقطة","Not quite. The answer is":"مش بالظبط. الإجابة هي","Step by step":"خطوة بخطوة","Points:":"النقاط:","Streak:":"السلسلة:","best":"الأفضل"
+};
+Object.assign(AR,{"Dashboard":"لوحة التحكم","Calculator":"الحاسبة","Circuit Builder":"منشئ الدوائر","Virtual Lab":"المعمل الافتراضي","Oscilloscope":"الأوسيلوسكوب","Main menu":"القائمة الرئيسية","Learning":"التعلّم","Settings":"الإعدادات","Help & Support":"المساعدة والدعم","Learn":"تعلّم","Reports":"التقارير",
+"Smart Circuit":"سمارت سيركت","Welcome to Smart Circuit":"أهلًا بك في سمارت سيركت","Your electrical engineering workspace":"مساحة عملك للهندسة الكهربائية","Design your circuit":"صمّم دائرتك","Electrical calculations":"حسابات كهربائية","Analyze waveforms":"حلّل الموجات","Explore experiments":"استكشف التجارب",
+"Quick Access":"وصول سريع","Practice Questions":"أسئلة تدريب","Series & Parallel":"التوالي والتوازي","Your progress":"تقدمك","What's New":"الجديد","NEW":"جديد","Best streak":"أفضل سلسلة","Accuracy":"الدقة","Questions":"الأسئلة","Right":"صحيح","Level":"المستوى","Total":"الإجمالي",
+"New sidebar and dashboard":"قائمة جانبية ولوحة رئيسية جديدة","Experiment cards in the Virtual Lab":"بطاقات تجارب في المعمل الافتراضي","Triangle wave and Run / Stop / Single / Auto in the Oscilloscope":"موجة مثلثية وأزرار Run / Stop / Single / Auto في الأوسيلوسكوب","Undo, redo, zoom and grid in the Circuit Builder":"تراجع وإعادة وتكبير وشبكة في منشئ الدوائر",
+"Start Experiment":"ابدأ التجربة","← All experiments":"← كل التجارب","Beginner":"مبتدئ","Intermediate":"متوسط","Triangle":"مثلثة","Stop":"إيقاف","Single":"مرة واحدة","Auto":"تلقائي","Run":"تشغيل",
+"Components":"العناصر","Properties":"الخصائص","Simulation Results":"نتائج المحاكاة","Grid: ON":"الشبكة: تعمل","Grid: OFF":"الشبكة: متوقفة","Zoom":"التكبير",
+"The core rules in one place. Every calculator tab shows these steps for you.":"أهم القواعد في مكان واحد. كل تبويب في الحاسبة يعرض لك الخطوات.","Your practice results on this device.":"نتائج تدريبك على هذا الجهاز.","Theme and language are saved on this device.":"الثيم واللغة محفوظان على هذا الجهاز.",
+"Clear saved data":"مسح البيانات المحفوظة","Pick a tool from the side menu.":"اختر أداة من القائمة الجانبية.","In the Calculator fill the values you know and press Calculate.":"في الحاسبة اكتب القيم التي تعرفها واضغط احسب.","In the Builder tap one terminal and then another to connect a wire.":"في المنشئ المس طرفًا ثم طرفًا آخر لتوصيل سلك.","Units like 4.7k, 500m and 2kΩ are understood everywhere.":"الوحدات مثل 4.7k و500m و2kΩ مفهومة في كل مكان.","No saved circuits yet.":"لا توجد دوائر محفوظة بعد."});
+Object.assign(AR,{
+"AC Circuits":"التيار المتردد","Alternating Current (AC)":"التيار المتردد (AC)",
+"Study sine waves, series and parallel RC / RL / RLC circuits, series-parallel networks and the effect of frequency. Fill the values you know and press Calculate. Units like 4.7k and 500m are understood.":"ادرس الموجات الجيبية ودوائر RC وRL وRLC على التوالي والتوازي، والدوائر المختلطة، وتأثير التردد. اكتب القيم التي تعرفها واضغط احسب. الوحدات مثل 4.7k و500m مفهومة.",
+"Waveform":"الموجة","Series RLC":"RLC على التوالي",
+"Peak voltage Vp":"جهد القمة Vp","RMS voltage Vrms":"الجهد الفعّال Vrms","Phase φ":"زاوية الطور φ","(degrees, optional)":"(بالدرجات، اختياري)","(Hz)":"(هرتز)",
+"Fill exactly one of Vp and Vrms, then the frequency. The phase is optional.":"املأ خانة واحدة فقط من Vp وVrms، ثم التردد. زاوية الطور اختيارية.",
+"Source voltage V":"جهد المصدر V","(RMS volts)":"(فولت فعّال)","Inductance L":"المحاثة L","(mH)":"(ملي هنري)","Capacitance C":"السعة C",
+"Leave L or C empty if the circuit does not have it. R can be zero only if L or C is present.":"اترك L أو C فاضية لو الدائرة مفيهاش العنصر ده. المقاومة R ممكن تكون صفر بشرط وجود L أو C.",
+"e.g. 311":"مثال: 311","e.g. 30":"مثال: 30","e.g. 300":"مثال: 300","e.g. 20":"مثال: 20",
+"Angular frequency":"التردد الزاوي","Peak and RMS:":"القمة والقيمة الفعّالة:","Peak-to-peak and average:":"من القمة للقمة والمتوسط:","Wave equation:":"معادلة الموجة:",
+"Peak-to-peak Vpp":"من القمة للقمة Vpp","Average (half cycle)":"المتوسط (نصف دورة)","Form factor":"معامل الشكل","Crest factor":"معامل القمة",
+"Reactances":"المفاعلات","Net reactance":"محصلة المفاعلة","Inductive reactance":"المفاعلة الحثية","Capacitive reactance":"المفاعلة السعوية","Reactance":"المفاعلة",
+"Impedance":"المعاوقة","Current:":"التيار:","Phase angle":"زاوية الطور","Power factor":"معامل القدرة",
+"Voltage across R":"الجهد على R","Voltage across L":"الجهد على L","Voltage across C":"الجهد على C",
+"Real power P":"القدرة الفعلية P","Reactive power Q":"القدرة غير الفعّالة Q","Apparent power S":"القدرة الظاهرية S","Resonant frequency f₀":"تردد الرنين f₀",
+"Inductive: the current lags the voltage":"حثية: التيار يتأخر عن الجهد","Capacitive: the current leads the voltage":"سعوية: التيار يتقدم على الجهد","Resistive: the current is in phase with the voltage":"مقاومية: التيار في نفس طور الجهد",
+"Fill exactly one of Vp and Vrms.":"املأ خانة واحدة فقط من Vp وVrms.","Enter a frequency greater than zero, like 50 or 1k.":"اكتب تردّدًا أكبر من صفر، مثل 50 أو 1k.",
+"The phase must be a number, like 30 or -45.":"زاوية الطور لازم تكون رقمًا، مثل 30 أو -45.",
+"Enter the source voltage and the frequency (both greater than zero).":"اكتب جهد المصدر والتردد (كلاهما أكبر من صفر).","Add at least one of R, L or C.":"أضف عنصرًا واحدًا على الأقل من R أو L أو C.",
+"The impedance is zero, so the current would be infinite. Add some resistance.":"المعاوقة صفر فسيكون التيار لا نهائيًا. أضف مقاومة.",
+"New AC section: waveform values and series RLC with a phasor diagram":"قسم جديد للتيار المتردد: قيم الموجة ودوائر RLC على التوالي مع مخطط الفازور",
+"AC RMS":"القيمة الفعّالة AC","Resonance":"الرنين","AC power":"قدرة AC"});
+Object.assign(AR,{
+"Series-Parallel":"توالي-توازي","Series-parallel":"توالي-توازي","(RMS amps, instead of V)":"(أمبير فعّال، بدلًا من V)","(ohms, optional)":"(أوم، اختياري)",
+"Give either the source voltage V or the current I. Enter L and C with the frequency, or type XL and XC directly in ohms. Leave unused boxes empty.":"اكتب إما جهد المصدر V أو التيار I. اكتب L وC مع التردد، أو اكتب XL وXC مباشرة بالأوم. اترك الخانات غير المستخدمة فاضية.",
+"Each branch is a series chain of R, L and C. For a simple R ∥ C circuit put R in Branch 1 and C in Branch 2. Type XL or XC in ohms to use a reactance directly (the frequency is then not needed).":"كل فرع عبارة عن R وL وC على التوالي. لدائرة بسيطة R ∥ C ضع R في الفرع 1 وC في الفرع 2. اكتب XL أو XC بالأوم لاستخدام المفاعلة مباشرة (وقتها لا تحتاج التردد).",
+"The series part Z₁ is in series with a parallel block made of two branches. Each branch is a series chain of R, L and C.":"الجزء Z₁ على التوالي مع جزء متوازي مكوّن من فرعين. كل فرع عبارة عن R وL وC على التوالي.",
+"Frequencies":"الترددات","(Hz, separated by commas)":"(هرتز، مفصولة بفواصل)","e.g. 10k, 20k, 30k":"مثال: 10k, 20k, 30k",
+"See how XL, XC, Z and the phase angle change as the frequency goes up. Enter 2 to 6 frequencies.":"شاهد كيف تتغير XL وXC وZ وزاوية الطور مع زيادة التردد. اكتب من 2 إلى 6 ترددات.",
+"Branch":"فرع","Series part Z₁":"الجزء على التوالي Z₁","Parallel block, branch A":"الجزء المتوازي، الفرع A","Parallel block, branch B":"الجزء المتوازي، الفرع B",
+"Impedance (rectangular):":"المعاوقة (الصورة المستطيلة):","Impedance (polar):":"المعاوقة (الصورة القطبية):","Ohm's law:":"قانون أوم:","Phase relationships:":"علاقات الطور:",
+"The current is in phase with the source voltage":"التيار في نفس طور جهد المصدر","The current lags the source voltage by":"التيار يتأخر عن جهد المصدر بزاوية","The current leads the source voltage by":"التيار يتقدم على جهد المصدر بزاوية",
+"VR is in phase with I":"VR في نفس طور I","VL leads I by 90°":"VL يتقدم على I بزاوية 90°","VC lags I by 90°":"VC يتأخر عن I بزاوية 90°",
+"Impedance triangle":"مثلث المعاوقة","Waveforms":"الموجات","The current amplitude is drawn arbitrarily.":"سعة التيار مرسومة بشكل تقريبي للتوضيح فقط.",
+"Total admittance":"السماحية الكلية","Total impedance":"المعاوقة الكلية","Total current I":"التيار الكلي I","Currents:":"التيارات:","Current angle θ":"زاوية التيار θ",
+"Equivalent series circuit:":"الدائرة المكافئة على التوالي:","(capacitive)":"(سعوية)","(inductive)":"(حثية)",
+"is in phase with the voltage":"في نفس طور الجهد","leads the voltage by":"يتقدم على الجهد بزاوية","lags the voltage by":"يتأخر عن الجهد بزاوية",
+"Series part:":"الجزء على التوالي:","Parallel block:":"الجزء المتوازي:","Voltages:":"الجهود:","Voltage across Z₁":"الجهد على Z₁","Voltage across the parallel block":"الجهد على الجزء المتوازي",
+"Source voltage V":"جهد المصدر V","Admittance":"السماحية (Admittance)","Series RL":"RL على التوالي","Series RC":"RC على التوالي","Parallel RC":"RC على التوازي","Parallel RL":"RL على التوازي",
+"Fill exactly one of V and I.":"املأ خانة واحدة فقط من V وI.","Enter the source voltage, greater than zero.":"اكتب جهد المصدر بقيمة أكبر من صفر.",
+"Enter the frequency, it is needed to find the reactance of L and C.":"اكتب التردد، فهو لازم لحساب مفاعلة L وC.","Enter at least two branches.":"اكتب فرعين على الأقل.",
+"A branch has zero impedance (a short circuit). Add some resistance.":"أحد الفروع معاوقته صفر (دائرة قصر). أضف مقاومة.",
+"Fill in the series part Z₁ and both branches of the parallel block.":"املأ الجزء Z₁ وفرعَي الجزء المتوازي.",
+"The parallel block has infinite impedance (parallel resonance). Change a value.":"الجزء المتوازي معاوقته لا نهائية (رنين توازي). غيّر إحدى القيم.",
+"Enter 2 to 6 frequencies, separated by commas, like 10k, 20k, 30k.":"اكتب من 2 إلى 6 ترددات مفصولة بفواصل، مثل 10k, 20k, 30k.","As the frequency increases:":"مع زيادة التردد:",
+"AC lecture tools: parallel, series-parallel, admittance and frequency effect":"أدوات محاضرة AC: التوازي والتوالي-توازي والسماحية وتأثير التردد"});
+Object.assign(AR,{
+"Sign in to continue to your workspace.":"سجّل الدخول لتكمل إلى مساحة عملك.","Create an account to start using Smart Circuit.":"أنشئ حسابًا لتبدأ استخدام سمارت سيركت.",
+"Sign in":"تسجيل الدخول","Create account":"إنشاء حساب","Email":"البريد الإلكتروني","Password":"كلمة المرور","Confirm password":"تأكيد كلمة المرور",
+"Show password":"إظهار كلمة المرور","Hide password":"إخفاء كلمة المرور","Log out":"تسجيل الخروج","Account":"الحساب",
+"Demo mode: accounts are saved on this device only.":"وضع تجريبي: الحسابات محفوظة على هذا الجهاز فقط.",
+"Enter a valid email address.":"اكتب بريدًا إلكترونيًا صحيحًا.","Password must be at least 8 characters.":"كلمة المرور لازم تكون 8 أحرف على الأقل.",
+"Passwords do not match.":"كلمتا المرور غير متطابقتين.","This email is already registered. Try signing in.":"البريد ده مسجّل قبل كده. جرّب تسجيل الدخول.",
+"Wrong email or password.":"البريد أو كلمة المرور غير صحيحة.","Enter your password.":"اكتب كلمة المرور."});
+const KEYS=Object.keys(AR).sort((a,b)=>b.length-a.length);
+const trText=t=>{let r=t;for(const k of KEYS)if(r.includes(k))r=r.split(k).join(AR[k]);return r};
+let lang="en";const orig=new WeakMap();
+function trNode(n){
+  const p=n.parentNode;if(!p||/^(SCRIPT|STYLE)$/.test(p.nodeName))return;
+  if(lang==="ar"){const t=n.nodeValue,r=trText(t);if(r!==t){if(!orig.has(n))orig.set(n,t);n.nodeValue=r}}
+  else if(orig.has(n)){n.nodeValue=orig.get(n);orig.delete(n)}
+}
+function walk(root){
+  if(root.nodeType===3){trNode(root);return}
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),L=[];
+  while(w.nextNode())L.push(w.currentNode);
+  L.forEach(trNode);
+  root.querySelectorAll("[placeholder]").forEach(el=>{
+    if(!el.dataset.ph)el.dataset.ph=el.placeholder;
+    el.placeholder=lang==="ar"?(AR[el.dataset.ph]||({"e.g. 6":"مثال: 6","e.g. 3":"مثال: 3","e.g. 5":"مثال: 5","e.g. 1.5":"مثال: 1.5","Resistance (Ω)":"المقاومة (Ω)"}[el.dataset.ph])||el.dataset.ph):el.dataset.ph;
+  });
+}
+function setLang(l){
+  lang=l;document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";
+  document.title=l==="ar"?AR["Smart Circuit Calculator"]:"Smart Circuit Calculator";
+  if(typeof appReady!=="undefined"&&appReady)labRender();walk(document.body);$("langBtn").textContent=l==="ar"?"EN":"عربي";
+  try{localStorage.setItem("scc.lang",l)}catch(e){}
+}
+if(typeof MutationObserver!=="undefined"){
+  let busy=false;
+  new MutationObserver(ms=>{if(busy||lang!=="ar")return;busy=true;ms.forEach(m=>m.addedNodes.forEach(walk));busy=false}).observe(document.body,{childList:true,subtree:true});
+}
+$("langBtn").onclick=()=>setLang(lang==="ar"?"en":"ar");
+try{if(localStorage.getItem("scc.lang")==="ar")setLang("ar")}catch(e){}
+
+/* ---------- virtual lab ---------- */
+const L2=(a,b)=>lang==="ar"?b:a;
+const rc=(en,ar,v,u)=>({l:[en,ar],v,u});
+const rcDia=(V,R,C)=>`<svg class="dia" viewBox="0 0 640 130" role="img" aria-label="RC circuit"><path class="sw" d="M40 30H208M272 30H600V50M600 80V100H40V71M40 59V30"/>${bat(40,65)}<rect x="22" y="56" width="36" height="18" fill="var(--bg)"/>${bat(40,65)}${rbox(240,30,fmt(R)+"kΩ")}<line class="sw" x1="580" x2="620" y1="50" y2="50" stroke-width="4"/><line class="sw" x1="580" x2="620" y1="80" y2="80" stroke-width="4"/><text x="540" y="70">${fmt(C)}µF</text><text x="70" y="69">${fmt(V)}V</text></svg>`;
+const rcChart=(V,x)=>{
+  const px=u=>40+u/5*580,py=v=>190-v*160;let d="";
+  for(let i=0;i<=100;i++){const u=i*0.05;d+=(i?"L":"M")+px(u).toFixed(1)+" "+py(1-Math.exp(-u)).toFixed(1)}
+  const mx=px(x),my=py(1-Math.exp(-x));
+  return `<svg class="dia" viewBox="0 0 640 220" role="img" aria-label="Charging curve"><path class="sw" d="M40 20V190H620"/><path d="${d}" fill="none" stroke="var(--accent)" stroke-width="3.5"/><path d="M40 ${py(.632)}H${px(1)}V190" fill="none" stroke="var(--muted)" stroke-dasharray="5 5"/><text x="${px(1)+6}" y="205">τ</text><text x="46" y="${py(.632)-6}">0.632 V</text><text x="46" y="32">V = ${fmt(V)}</text><circle cx="${mx}" cy="${my}" r="7" fill="var(--ok)"/><text x="580" y="205">5τ</text></svg>`;
+};
+const EXPS=[
+ {n:["Ohm's Law","قانون أوم"],g:["Change the voltage and the resistance and see how the current responds.","غيّر الجهد والمقاومة وشاهد كيف يستجيب التيار."],laws:["I = V / R","P = V × I"],
+  c:[{k:"V",l:["Voltage (V)","الجهد (V)"],min:1,max:24,step:1,v:12},{k:"R",l:["Resistance (Ω)","المقاومة (Ω)"],min:1,max:100,step:1,v:10}],
+  calc:p=>({dia:diagram("ser",[p.R],p.V),res:[rc("Current","التيار",p.V/p.R,"A"),rc("Power","القدرة",p.V*p.V/p.R,"W")]}),
+  q:[{q:["If the voltage doubles and R stays the same, the current…","لو الجهد زاد للضعف والمقاومة ثابتة، فإن التيار…"],o:[["doubles","يزيد للضعف"],["halves","ينقص للنصف"],["stays the same","يظل ثابتًا"]],a:0},
+     {q:["If R doubles and the voltage stays the same, the current…","لو المقاومة زادت للضعف والجهد ثابت، فإن التيار…"],o:[["doubles","يزيد للضعف"],["halves","ينقص للنصف"],["stays the same","يظل ثابتًا"]],a:1}]},
+ {n:["Series Circuit","دائرة التوالي"],g:["Study how voltage and current behave in a series circuit.","ادرس سلوك الجهد والتيار في دائرة التوالي."],laws:["R = R₁ + R₂","I = V / R","V₁ = I × R₁"],
+  c:[{k:"V",l:["Voltage (V)","الجهد (V)"],min:1,max:24,step:1,v:12},{k:"R1",l:["R1 (Ω)","R1 (Ω)"],min:1,max:100,step:1,v:20},{k:"R2",l:["R2 (Ω)","R2 (Ω)"],min:1,max:100,step:1,v:40}],
+  calc:p=>{const R=p.R1+p.R2,I=p.V/R;return{dia:diagram("ser",[p.R1,p.R2],p.V),res:[rc("Total resistance","المقاومة الكلية",R,"Ω"),rc("Current","التيار",I,"A"),rc("V1","V1",I*p.R1,"V"),rc("V2","V2",I*p.R2,"V")]}},
+  q:[{q:["In a series circuit, the current through R1 and R2 is…","في دائرة التوالي، التيار في R1 وR2…"],o:[["the same","متساوٍ"],["different","مختلف"],["zero","صفر"]],a:0},
+     {q:["The total resistance in series is…","المقاومة الكلية في التوالي…"],o:[["R1 + R2","R1 + R2"],["R1 × R2","R1 × R2"],["smaller than both","أصغر من كليهما"]],a:0}]},
+ {n:["Parallel Circuit","دائرة التوازي"],g:["Study how current splits between branches.","ادرس كيف ينقسم التيار بين الفروع."],laws:["1/R = 1/R₁ + 1/R₂","I = I₁ + I₂"],
+  c:[{k:"V",l:["Voltage (V)","الجهد (V)"],min:1,max:24,step:1,v:12},{k:"R1",l:["R1 (Ω)","R1 (Ω)"],min:1,max:100,step:1,v:20},{k:"R2",l:["R2 (Ω)","R2 (Ω)"],min:1,max:100,step:1,v:30}],
+  calc:p=>{const R=p.R1*p.R2/(p.R1+p.R2);return{dia:diagram("par",[p.R1,p.R2],p.V),res:[rc("Total resistance","المقاومة الكلية",R,"Ω"),rc("I1","I1",p.V/p.R1,"A"),rc("I2","I2",p.V/p.R2,"A"),rc("Total current","التيار الكلي",p.V/R,"A")]}},
+  q:[{q:["The voltage across each parallel branch is…","الجهد على كل فرع في التوازي…"],o:[["equal to the source voltage","يساوي جهد المصدر"],["divided between branches","ينقسم بين الفروع"],["zero","صفر"]],a:0},
+     {q:["The total parallel resistance is…","المقاومة الكلية في التوازي…"],o:[["smaller than the smallest branch","أصغر من أصغر فرع"],["the sum of the branches","مجموع الفروع"],["equal to R1","تساوي R1"]],a:0}]},
+ {n:["Voltage Divider","مقسم الجهد"],g:["Study how the voltage is shared between two resistors.","ادرس كيف يتوزع الجهد بين مقاومتين."],laws:["Vout = Vin × R₂ / (R₁ + R₂)"],
+  c:[{k:"V",l:["Vin (V)","Vin (V)"],min:1,max:24,step:1,v:12},{k:"R1",l:["R1 (Ω)","R1 (Ω)"],min:1,max:100,step:1,v:10},{k:"R2",l:["R2 (Ω)","R2 (Ω)"],min:1,max:100,step:1,v:10}],
+  calc:p=>({dia:diagram("ser",[p.R1,p.R2],p.V),res:[rc("Vout","Vout",p.V*p.R2/(p.R1+p.R2),"V"),rc("Current","التيار",p.V/(p.R1+p.R2),"A"),rc("Ratio Vout/Vin","النسبة Vout/Vin",p.R2/(p.R1+p.R2),"")]}),
+  q:[{q:["When R1 = R2, Vout equals…","عندما R1 = R2 يكون Vout يساوي…"],o:[["half of Vin","نصف Vin"],["Vin","Vin"],["zero","صفر"]],a:0},
+     {q:["Increasing R2 makes Vout…","زيادة R2 تجعل Vout…"],o:[["larger","أكبر"],["smaller","أصغر"],["unchanged","ثابتًا"]],a:0}]},
+ {n:["RC Circuit","دائرة RC"],g:["Study how a capacitor charges and discharges over time.","ادرس شحن وتفريغ المكثف مع الزمن."],laws:["τ = R × C","Vc = V (1 − e^(−t/τ))","Vc = V e^(−t/τ)"],
+  c:[{k:"V",l:["Voltage (V)","الجهد (V)"],min:1,max:24,step:1,v:5},{k:"R",l:["R (kΩ)","R (kΩ)"],min:0.1,max:10,step:0.1,v:1},{k:"C",l:["C (µF)","C (µF)"],min:1,max:1000,step:1,v:100},{k:"x",l:["t / τ","t / τ"],min:0,max:5,step:0.1,v:1}],
+  calc:p=>{const tau=p.R*p.C;return{dia:rcDia(p.V,p.R,p.C),extra:rcChart(p.V,p.x),res:[rc("Time constant","ثابت الزمن",tau,"ms"),rc("t","t",p.x*tau,"ms"),rc("Charging Vc","شحن Vc",p.V*(1-Math.exp(-p.x)),"V"),rc("Discharging Vc","تفريغ Vc",p.V*Math.exp(-p.x),"V")]}},
+  q:[{q:["After one time constant (τ) the capacitor reaches about…","بعد ثابت زمني واحد (τ) يصل المكثف إلى حوالي…"],o:[["63.2% of V","63.2% من V"],["50% of V","50% من V"],["100% of V","100% من V"]],a:0},
+     {q:["A larger capacitor makes charging…","مكثف أكبر يجعل الشحن…"],o:[["slower","أبطأ"],["faster","أسرع"],["the same speed","بنفس السرعة"]],a:0}]}
+];
+const lab={i:null,v:{}};
+const LVL=[0,0,1,0,1],LVN=[["Beginner","مبتدئ"],["Intermediate","متوسط"]];
+function labCalc(){
+  const e=EXPS[lab.i],p=lab.v[lab.i],r=e.calc(p);
+  $("lbDia").innerHTML=r.dia;$("lbExtra").innerHTML=r.extra||"";
+  $("lbRes").innerHTML=`<div class="meters">${r.res.map(x=>`<span>${L2(...x.l)}: ${fmt(x.v)} ${x.u}</span>`).join("")}</div>`;
+}
+function labCards(){
+  $("lbSel").innerHTML="";
+  $("lbBody").innerHTML=`<div class="xgrid">${EXPS.map((x,i)=>{const d=x.calc(Object.fromEntries(x.c.map(c=>[c.k,c.v]))).dia;return `<div class="xc"><div class="xd">${d}</div><b>${L2(...x.n)}</b><span class="badge ${LVL[i]?"warn":"ok"}">${L2(...LVN[LVL[i]])}</span><p class="hint" style="margin:8px 0">${L2(...x.g)}</p><button class="go" data-x="${i}">Start Experiment</button></div>`}).join("")}</div>`;
+  $("lbBody").querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{lab.i=+b.dataset.x;labRender()});
+}
+function labRender(){
+  if(lab.i===null){labCards();return}
+  const e=EXPS[lab.i],vals=lab.v[lab.i]||(lab.v[lab.i]=Object.fromEntries(e.c.map(c=>[c.k,c.v])));
+  $("lbSel").innerHTML=`<button class="ghost" id="lbBack" style="margin:0">← All experiments</button><span class="badge ${LVL[lab.i]?"warn":"ok"}" style="align-self:center">${L2(...LVN[LVL[lab.i]])}</span>`;
+  $("lbBack").onclick=()=>{lab.i=null;labRender()};
+  $("lbBody").innerHTML=`<h3 style="margin:0 0 8px">${L2(...e.n)}</h3><p><b>Goal:</b> ${L2(...e.g)}</p>
+  ${e.c.map(c=>`<label style="margin-bottom:8px">${L2(...c.l)} <span class="eq" id="lbv_${c.k}">${vals[c.k]}</span><input type="range" min="${c.min}" max="${c.max}" step="${c.step}" value="${vals[c.k]}" data-k="${c.k}"></label>`).join("")}
+  <div id="lbDia" style="margin-top:12px"></div><div id="lbExtra"></div><div id="lbRes"></div>
+  <p class="hint"><b>Laws used:</b> ${e.laws.map(E).join(" · ")}</p>
+  ${e.q.map((q,qi)=>`<div class="qbox"><p style="margin:0 0 8px;font-weight:500">${L2(...q.q)}</p><div class="opts" data-q="${qi}">${q.o.map((_,k)=>k).sort(()=>Math.random()-.5).map(k=>`<button data-o="${k}">${L2(...q.o[k])}</button>`).join("")}</div><div class="qfb"></div></div>`).join("")}
+  <button class="ghost" id="lbReset" style="margin-top:16px">Reset Experiment</button>`;
+  $("lbBody").querySelectorAll("input[type=range]").forEach(el=>el.oninput=()=>{vals[el.dataset.k]=+el.value;$("lbv_"+el.dataset.k).textContent=el.value;labCalc()});
+  $("lbBody").querySelectorAll(".opts").forEach(box=>{
+    const q=e.q[+box.dataset.q],fb=box.nextElementSibling;
+    box.querySelectorAll("button").forEach(b=>b.onclick=()=>{
+      const ok=+b.dataset.o===q.a;
+      box.querySelectorAll("button").forEach(x=>{x.disabled=true;if(+x.dataset.o===q.a)x.classList.add("good");else if(x===b)x.classList.add("bad")});
+      fb.innerHTML=ok?'<p class="ok">Correct!</p>':'<p class="err">Not quite.</p>';
+    });
+  });
+  $("lbReset").onclick=()=>{delete lab.v[lab.i];labRender()};
+  labCalc();
+}
+labRender();
+
+/* ---------- circuit builder ---------- */
+let BD={c:[],w:[],sel:null,pend:null,run:null,n:0,drag:null};
+const BDV={grid:true,zoom:1},BDH={u:[],r:[]};
+const bdSnap=()=>JSON.stringify({c:BD.c,w:BD.w,n:BD.n});
+const bdPushS=x=>{BDH.u.push(x);if(BDH.u.length>60)BDH.u.shift();BDH.r=[]};
+const bdPush=()=>bdPushS(bdSnap());
+function bdRestore(x){const d=JSON.parse(x);BD.c=d.c;BD.w=d.w;BD.n=d.n;BD.sel=null;BD.pend=null;BD.run=null;bdEdit();bdDraw()}
+function bdView(){$("bdSvg").style.width=Math.round(BDV.zoom*100)+"%";$("bdZoomLbl").textContent="Zoom "+Math.round(BDV.zoom*100)+"%";$("bdGridLbl").textContent="Grid: "+(BDV.grid?"ON":"OFF");$("bdGrid").textContent="Grid: "+(BDV.grid?"ON":"OFF");bdDraw()}
+const bdFind=id=>BD.c.find(c=>c.id===id);
+const bdPt=k=>{const [id,t]=k.split(":"),c=bdFind(+id);return c?[c.x+(+t?80:0),c.y]:[0,0]};
+const snap=v=>Math.round(v/20)*20;
+function bdAdd(type,x,y,v){
+  const k=BD.c.filter(c=>c.type===type).length+1,id=++BD.n,i=BD.c.length;
+  BD.c.push({id,type,x:x??(60+(i%4)*40),y:y??(60+(i%5)*60),val:v??(type==="bat"?9:type==="res"?100:0),on:true,name:({bat:"B",res:"R",sw:"S"})[type]+k});
+  BD.run=null;return id;
+}
+function route(p,q){
+  const [x1,y1]=p,[x2,y2]=q;
+  if(x2>=x1+28){const xm=(x1+x2)/2;return `M${x1} ${y1}H${xm}V${y2}H${x2}`}
+  const ym=(y1+y2)/2;return `M${x1} ${y1}H${x1+14}V${ym}H${x2-14}V${y2}H${x2}`;
+}
+function sym(c){
+  if(c.type==="res")return `<path class="body" d="M0 0H18L24 -10L36 10L48 -10L60 10L66 0H80"/>`;
+  if(c.type==="bat")return `<path class="body" d="M0 0H34M46 0H80M34 -9V9M46 -16V16"/><text x="56" y="-18">+</text>`;
+  return `<path class="body" d="M0 0H20M60 0H80${c.on?"M20 0H60":"M20 0L56 -22"}"/>`;
+}
+function bdDraw(){
+  const r=BD.run&&BD.run.r;
+  let h=`<defs><pattern id="gp" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="var(--grid)" stroke-width="1"/></pattern></defs><rect width="640" height="380" fill="${BDV.grid?"url(#gp)":"transparent"}"/>`;
+  h+=BD.w.map((w,i)=>{const d=route(bdPt(w[0]),bdPt(w[1])),s=BD.sel&&BD.sel.t==="w"&&BD.sel.i===i;return `<path class="wire${s?" sel":""}" d="${d}"/><path d="${d}" data-w="${i}" fill="none" stroke="transparent" stroke-width="16"/>`}).join("");
+  h+=BD.c.map(c=>{
+    const s=BD.sel&&BD.sel.t==="c"&&BD.sel.id===c.id,x=r&&r[c.id];
+    const lab=c.type==="sw"?c.name+(c.on?" ON":" OFF"):`${c.name} ${fmt(c.val)}${c.type==="bat"?"V":"Ω"}`;
+    return `<g class="part${s?" sel":""}" data-id="${c.id}" transform="translate(${c.x} ${c.y})"><rect x="0" y="-22" width="80" height="44" fill="transparent"/>${sym(c)}<text x="40" y="-28" text-anchor="middle">${lab}</text>${x?`<text x="40" y="40" text-anchor="middle" style="fill:var(--ok)">${fmt(Math.abs(x.V))}V · ${fmt(Math.abs(x.I))}A</text>`:""}${[0,1].map(t=>{const k=c.id+":"+t;return `<circle class="term${BD.pend===k?" on":""}" cx="${t*80}" cy="0" r="6"/><circle data-k="${k}" cx="${t*80}" cy="0" r="14" fill="transparent" style="cursor:crosshair"/>`}).join("")}</g>`;
+  }).join("");
+  $("bdSvg").innerHTML=h;
+}
+function bdEdit(){
+  const e=$("bdEdit"),s=BD.sel;
+  if(!s){e.textContent="Tap a component to edit its value.";return}
+  if(s.t==="w"){e.textContent="Wire selected. Press Delete.";return}
+  const c=bdFind(s.id);if(!c)return;
+  if(c.type==="sw"){e.innerHTML=`<b>${c.name}</b> <button class="ghost" id="bdTg">${c.on?"Switch: ON":"Switch: OFF"}</button>`;$("bdTg").onclick=()=>{bdPush();c.on=!c.on;BD.run=null;bdEdit();bdDraw()};return}
+  e.innerHTML=`<label><b>${c.name}</b> <small>${c.type==="bat"?"(volts)":"(ohms)"}</small><input id="bdVal" inputmode="decimal" value="${c.val}"></label>`;
+  $("bdVal").onfocus=bdPush;$("bdVal").oninput=()=>{const v=num($("bdVal").value);if(v!==null&&!isNaN(v)&&v>0){c.val=v;BD.run=null;bdDraw()}};
+}
+function gauss(A,N){
+  for(let i=0;i<N;i++){
+    let p=i;for(let r=i+1;r<N;r++)if(Math.abs(A[r][i])>Math.abs(A[p][i]))p=r;
+    if(Math.abs(A[p][i])<1e-13)return null;
+    [A[i],A[p]]=[A[p],A[i]];
+    for(let r=0;r<N;r++)if(r!==i){const f=A[r][i]/A[i][i];if(f)for(let c=i;c<=N;c++)A[r][c]-=f*A[i][c]}
+  }
+  return A.map((row,i)=>row[N]/row[i]);
+}
+function bdSolve(){
+  const bats=BD.c.filter(c=>c.type==="bat");
+  if(!bats.length)return {err:"Add a battery first."};
+  const P={},f=k=>{if(P[k]===undefined)P[k]=k;while(P[k]!==k){P[k]=P[P[k]];k=P[k]}return k};
+  BD.c.forEach(c=>{f(c.id+":0");f(c.id+":1")});
+  BD.w.forEach(w=>{P[f(w[0])]=f(w[1])});
+  const roots=[...new Set(BD.c.flatMap(c=>[f(c.id+":0"),f(c.id+":1")]))],gnd=f(bats[0].id+":0"),ix={};let n=0;
+  roots.forEach(r=>{if(r!==gnd)ix[r]=n++});
+  const N=n+bats.length,A=Array.from({length:N},()=>Array(N+1).fill(0));
+  for(let i=0;i<n;i++)A[i][i]+=1e-9;
+  const stamp=(a,b,g)=>{const ia=ix[a],ib=ix[b];if(ia!==undefined)A[ia][ia]+=g;if(ib!==undefined)A[ib][ib]+=g;if(ia!==undefined&&ib!==undefined){A[ia][ib]-=g;A[ib][ia]-=g}};
+  BD.c.forEach(c=>{const a=f(c.id+":0"),b=f(c.id+":1");if(c.type==="res")stamp(a,b,1/c.val);else if(c.type==="sw"&&c.on)stamp(a,b,1e5)});
+  bats.forEach((c,k)=>{
+    const a=f(c.id+":0"),b=f(c.id+":1"),row=n+k;
+    if(ix[a]!==undefined){A[ix[a]][row]+=1;A[row][ix[a]]-=1}
+    if(ix[b]!==undefined){A[ix[b]][row]-=1;A[row][ix[b]]+=1}
+    A[row][N]=c.val;
+  });
+  const x=gauss(A,N);
+  if(!x)return {err:"Short circuit or conflicting sources. Check the wires."};
+  const vol=k=>{const r=f(k);return ix[r]===undefined?0:x[ix[r]]};
+  const r={};let P2=0,tot=0;
+  BD.c.forEach(c=>{
+    const V=vol(c.id+":1")-vol(c.id+":0");
+    if(c.type==="bat"){const j=x[n+bats.indexOf(c)];r[c.id]={V:c.val,I:j,P:c.val*j};P2+=c.val*j;tot+=Math.abs(j)}
+    else if(c.type==="res")r[c.id]={V,I:V/c.val,P:V*V/c.val};
+    else{const I=c.on?V*1e5:0;r[c.id]={V,I,P:V*I}}
+  });
+  return {r,P:P2,open:tot<1e-6};
+}
+function bdOut(res){
+  const o=$("bdOut");
+  if(res.err){o.innerHTML=err(res.err);return}
+  let h=res.open?err("The circuit is open, so no current flows. Check the wires and the switch."):"";
+  h+=`<div class="tw"><table><tr><th>Part</th><th>V (V)</th><th>I (A)</th><th>P (W)</th></tr>${BD.c.map(c=>{const x=res.r[c.id];return `<tr><td>${c.name}</td><td>${fmt(Math.abs(x.V))}</td><td>${fmt(Math.abs(x.I))}</td><td>${fmt(Math.abs(x.P))}</td></tr>`}).join("")}</table></div><p><b>Total power:</b> ${E(fmt(res.P)+" W")}</p>`;
+  o.innerHTML=h;
+}
+function bdEx(k){
+  bdPush();BD={c:[],w:[],sel:null,pend:null,run:null,n:0,drag:null};
+  if(k==="ser"){const b=bdAdd("bat",40,300,9),s=bdAdd("sw",180,60),r1=bdAdd("res",320,60,100),r2=bdAdd("res",440,60,100);
+    BD.w.push([b+":1",s+":0"],[s+":1",r1+":0"],[r1+":1",r2+":0"],[r2+":1",b+":0"])}
+  else{const b=bdAdd("bat",40,320,9),r1=bdAdd("res",240,120,100),r2=bdAdd("res",240,250,100);
+    BD.w.push([b+":1",r1+":0"],[b+":1",r2+":0"],[r1+":1",b+":0"],[r2+":1",b+":0"])}
+  bdEdit();bdDraw();$("bdOut").innerHTML="";
+}
+(function(){
+  const svg=$("bdSvg");if(!svg.addEventListener)return;
+  const pt=e=>{const r=svg.getBoundingClientRect();return [(e.clientX-r.left)*640/r.width,(e.clientY-r.top)*380/r.height]};
+  svg.addEventListener("pointerdown",e=>{
+    const t=e.target;
+    if(t.dataset&&t.dataset.k){
+      const k=t.dataset.k;
+      if(!BD.pend)BD.pend=k;
+      else{if(BD.pend!==k&&!BD.w.some(w=>(w[0]===BD.pend&&w[1]===k)||(w[1]===BD.pend&&w[0]===k))){bdPush();BD.w.push([BD.pend,k])}BD.pend=null;BD.run=null}
+      bdDraw();return;
+    }
+    const g=t.closest&&t.closest("[data-id]");
+    if(g){const c=bdFind(+g.dataset.id),p=pt(e);BD.sel={t:"c",id:c.id};BD.drag={id:c.id,dx:p[0]-c.x,dy:p[1]-c.y,snap:bdSnap(),moved:false};bdEdit();bdDraw();return}
+    const w=t.closest&&t.closest("[data-w]");
+    if(w){BD.sel={t:"w",i:+w.dataset.w};BD.pend=null;bdEdit();bdDraw();return}
+    BD.pend=null;BD.sel=null;bdEdit();bdDraw();
+  });
+  svg.addEventListener("pointermove",e=>{
+    if(!BD.drag)return;if(!BD.drag.moved){BD.drag.moved=true;bdPushS(BD.drag.snap)}const c=bdFind(BD.drag.id),p=pt(e);
+    c.x=snap(Math.min(Math.max(p[0]-BD.drag.dx,0),560));c.y=snap(Math.min(Math.max(p[1]-BD.drag.dy,40),340));BD.run=null;bdDraw();
+  });
+  window.addEventListener("pointerup",()=>{BD.drag=null});
+})();
+document.querySelectorAll("[data-part]").forEach(b=>b.onclick=()=>{bdPush();bdAdd(b.dataset.part);bdDraw()});
+$("bdExS").onclick=()=>bdEx("ser");BDH.u=[];BDH.r=[];
+$("bdUndo").onclick=()=>{if(!BDH.u.length)return;BDH.r.push(bdSnap());bdRestore(BDH.u.pop())};
+$("bdRedo").onclick=()=>{if(!BDH.r.length)return;BDH.u.push(bdSnap());bdRestore(BDH.r.pop())};
+$("bdZi").onclick=()=>{BDV.zoom=Math.min(2,BDV.zoom+.25);bdView()};
+$("bdZo").onclick=()=>{BDV.zoom=Math.max(.75,BDV.zoom-.25);bdView()};
+$("bdGrid").onclick=()=>{BDV.grid=!BDV.grid;bdView()};$("bdExP").onclick=()=>bdEx("par");
+$("bdRun").onclick=()=>{const r=bdSolve();BD.run=r.err?null:r;bdDraw();bdOut(r)};
+$("bdDel").onclick=()=>{const s=BD.sel;if(!s)return;bdPush();
+  if(s.t==="w")BD.w.splice(s.i,1);
+  else{BD.c=BD.c.filter(c=>c.id!==s.id);BD.w=BD.w.filter(w=>!w[0].startsWith(s.id+":")&&!w[1].startsWith(s.id+":"))}
+  BD.sel=null;BD.run=null;bdEdit();bdDraw()};
+$("bdReset").onclick=()=>{bdPush();BD={c:[],w:[],sel:null,pend:null,run:null,n:0,drag:null};bdEdit();bdDraw();$("bdOut").innerHTML=""};
+$("bdSave").onclick=()=>{try{localStorage.setItem("scc.circuit",JSON.stringify({c:BD.c,w:BD.w,n:BD.n}));$("bdOut").innerHTML='<p class="ok">Saved on this device.</p>'}catch(e){$("bdOut").innerHTML=err("Could not save here.")}};
+$("bdLoad").onclick=()=>{try{const d=JSON.parse(localStorage.getItem("scc.circuit")||"null");
+  if(!d){$("bdOut").innerHTML=err("Nothing saved yet.");return}
+  BD={c:d.c,w:d.w,sel:null,pend:null,run:null,n:d.n,drag:null};bdEdit();bdDraw();$("bdOut").innerHTML='<p class="ok">Loaded.</p>'}catch(e){$("bdOut").innerHTML=err("Nothing saved yet.")}};
+bdEx("ser");BDH.u=[];BDH.r=[];
+
+/* ---------- virtual oscilloscope ---------- */
+const SC={src:"sin",mode:"run",t0:0,tEnd:0,win:0.002,last:""};
+function scSig(src,A,f,R,C,t){
+  const ph=((t*f)%1+1)%1;
+  if(src==="dc")return [A,null];
+  if(src==="sin")return [A*Math.sin(2*Math.PI*t*f),null];
+  if(src==="sq")return [ph<0.5?A:-A,null];
+  if(src==="tri")return [A*(ph<0.5?4*ph-1:3-4*ph),null];
+  const T=1/f,h=T/2,tau=Math.max(R*C,1e-9),e=Math.exp(-h/tau),hi=A/(1+e),lo=A*e/(1+e),p=ph*T;
+  return [ph<0.5?A:0,ph<0.5?A+(lo-A)*Math.exp(-p/tau):hi*Math.exp(-(p-h)/tau)];
+}
+function scDraw(){
+  const cv=$("scCv");if(!cv.getContext)return;
+  const g=cv.getContext("2d"),W=cv.width,H=cv.height,cx=10,cy=8,dx=W/cx,dy=H/cy;
+  const td=parseFloat($("scT").value)/1000,vd=parseFloat($("scV").value),win=td*cx;SC.win=win;
+  const A=Math.abs(num($("scA").value))||0,fv=num($("scF").value),f=fv>0?fv:1,R=num($("scR").value)>0?num($("scR").value):1000,C=(num($("scC").value)>0?num($("scC").value):1)*1e-6;
+  g.fillStyle="#0b1622";g.fillRect(0,0,W,H);
+  g.lineWidth=1;g.strokeStyle="#1d3550";g.beginPath();
+  for(let i=0;i<=cx;i++){g.moveTo(i*dx,0);g.lineTo(i*dx,H)}
+  for(let j=0;j<=cy;j++){g.moveTo(0,j*dy);g.lineTo(W,j*dy)}
+  g.stroke();g.strokeStyle="#34567c";g.beginPath();g.moveTo(W/2,0);g.lineTo(W/2,H);g.moveTo(0,H/2);g.lineTo(W,H/2);g.stroke();
+  const s1=[],s2=[];
+  for(let x=0;x<=W;x+=2){const v=scSig(SC.src,A,f,R,C,SC.t0+x/W*win);s1.push(v[0]);s2.push(v[1])}
+  const trace=(s,col)=>{g.strokeStyle=col;g.lineWidth=2.5;g.beginPath();s.forEach((v,i)=>{const y=H/2-v/vd*dy;if(i)g.lineTo(i*2,y);else g.moveTo(0,y)});g.stroke()};
+  trace(s1,"#f5d142");if(SC.src==="rc")trace(s2,"#3ddbc0");
+  g.font="14px monospace";g.fillStyle="#f5d142";g.fillText("CH1 "+vd+" V/div",12,22);
+  if(SC.src==="rc"){g.fillStyle="#3ddbc0";g.fillText("CH2 "+vd+" V/div",12,42)}
+  g.fillStyle="#9bb0c9";g.fillText(td*1000+" ms/div",W-110,H-12);
+  const mn=Math.min(...s1),mx=Math.max(...s1),dc=SC.src==="dc";
+  let h=`<span>Frequency: ${dc?"–":fmt(f)+" Hz"}</span><span>Period: ${dc?"–":fmt(1000/f)+" ms"}</span><span>Peak-to-Peak: ${fmt(mx-mn)} V</span><span>Minimum: ${fmt(mn)} V</span><span>Maximum: ${fmt(mx)} V</span>`;
+  if(SC.src==="rc")h+=`<span>Time constant: ${fmt(R*C*1000)} ms</span>`;
+  if(h!==SC.last){SC.last=h;$("scM").innerHTML=h}
+}
+const SCDEF={tri:{A:5,f:1000,t:"0.2"},dc:{A:5,f:1000,t:"0.2"},sin:{A:5,f:1000,t:"0.2"},sq:{A:5,f:1000,t:"0.2"},rc:{A:5,f:200,t:"1"}};
+document.querySelectorAll("#scSrc button").forEach(b=>b.onclick=()=>{
+  SC.src=b.dataset.s;document.querySelectorAll("#scSrc button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  const d=SCDEF[SC.src];$("scA").value=d.A;$("scF").value=d.f;$("scT").value=d.t;$("scRC").hidden=SC.src!=="rc";SC.t0=0;scDraw();
+});
+const scMode=m=>{SC.mode=m;if(m==="single"){SC.t0=0;SC.tEnd=SC.win}if(m==="auto")SC.t0=0;document.querySelectorAll("#scModes [data-sm]").forEach(b=>{const on=b.dataset.sm===m;b.className=on?"go":"ghost"})};
+document.querySelectorAll("#scModes [data-sm]").forEach(b=>b.onclick=()=>scMode(b.dataset.sm));
+$("scReset").onclick=()=>{SC.t0=0;scMode("run");const d=SCDEF[SC.src];$("scA").value=d.A;$("scF").value=d.f;$("scT").value=d.t;$("scV").value="2";scDraw()};
+scMode("run");
+let scLast=0;
+function scTick(ts){
+  const dt=Math.min((ts-scLast)/1000,0.1);scLast=ts;
+  if(!$("sc").hidden){if(SC.mode==="run")SC.t0+=dt*SC.win*0.15;else if(SC.mode==="single"){SC.t0+=dt*SC.win*0.4;if(SC.t0>=SC.tEnd){SC.t0=SC.tEnd;scMode("stop")}}scDraw()}
+  requestAnimationFrame(scTick);
+}
+if(typeof requestAnimationFrame!=="undefined")requestAnimationFrame(scTick);
+/* ---------- AC section ---------- */
+const AC={wx:1,rx:1,px:1,sx:1,qx:1};
+const POS="Use positive numbers, like 4.7k, 500m or 2kΩ.";
+const ACC=["var(--ok)","var(--accent)","var(--warn)","var(--ink)","#ec4899","#a78bfa"];
+const sb=i=>"₀₁₂₃₄₅₆₇₈₉"[i];
+/* engineering format: 15900 Ω -> 15.9 kΩ */
+function eng(v,u){
+  if(v===0||!isFinite(v))return (v===0?"0":String(v))+" "+u;
+  const P=[[1e9,"G"],[1e6,"M"],[1e3,"k"],[1,""],[1e-3,"m"],[1e-6,"µ"],[1e-9,"n"],[1e-12,"p"]],a=Math.abs(v),q=P.find(p=>a>=p[0]*0.9995)||P[P.length-1];
+  return String(+(v/q[0]).toPrecision(3))+" "+q[1]+u;
+}
+/* complex numbers */
+const cx=(re,im)=>({re,im:im||0}),cadd=(a,b)=>cx(a.re+b.re,a.im+b.im),cmul=(a,b)=>cx(a.re*b.re-a.im*b.im,a.re*b.im+a.im*b.re),cscale=(a,k)=>cx(a.re*k,a.im*k),
+  cinv=a=>{const d=a.re*a.re+a.im*a.im;return cx(a.re/d,-a.im/d)},cabs=a=>Math.hypot(a.re,a.im);
+const ang=a=>{const d=Math.atan2(a.im,a.re)*180/Math.PI;return Math.abs(d)<1e-9?0:d};
+const rect=(a,u)=>eng(a.re,u)+(a.im<0?" − j":" + j")+eng(Math.abs(a.im),u);
+const polar=(a,u)=>eng(cabs(a),u)+" ∠ "+fmt(ang(a))+"°";
+const acRel=(n,d)=>Math.abs(d)<0.05?`${n} is in phase with the voltage`:d>0?`${n} leads the voltage by ${fmt(d)}°`:`${n} lags the voltage by ${fmt(-d)}°`;
+const acSt=d=>Math.abs(d)<0.05?["badge ok","Resistive: the current is in phase with the voltage"]:d>0?["badge warn","Capacitive: the current leads the voltage"]:["badge","Inductive: the current lags the voltage"];
+const acMeters=a=>`<div class="meters">${a.map(x=>`<span>${x[0]}: ${x[1]}</span>`).join("")}</div>`;
+/* one branch = R, L, C in series (or direct XL / XC) */
+function acBr(p,f){
+  const g=t=>num($(p+t).value),R=g("R"),L=g("L"),C=g("C"),xl=g("XL"),xc=g("XC"),a=[R,L,C,xl,xc];
+  if(a.every(x=>x===null))return{empty:true};
+  if(a.some(x=>x!==null&&(isNaN(x)||x<0)))return{e:POS};
+  const useL=xl===null&&L>0,useC=xc===null&&C>0;
+  if((useL||useC)&&!f)return{e:"Enter the frequency, it is needed to find the reactance of L and C."};
+  const w=2*Math.PI*(f||0),XL=xl!==null?xl:(useL?w*L/1000:0),XC=xc!==null?xc:(useC?1/(w*C/1e6):0);
+  return{R:R||0,L:L||0,C:C||0,XL,XC,X:XL-XC,useL,useC,Z:cx(R||0,XL-XC)};
+}
+const acBrHtml=(p,t)=>`<h3 class="acbh">${t}</h3><div class="row r5"><label>R <small>(Ω)</small><input id="${p}R" inputmode="decimal"></label><label>L <small>(mH)</small><input id="${p}L" inputmode="decimal"></label><label>C <small>(µF)</small><input id="${p}C" inputmode="decimal"></label><label>XL <small>(Ω)</small><input id="${p}XL" inputmode="decimal"></label><label>XC <small>(Ω)</small><input id="${p}XC" inputmode="decimal"></label></div>`;
+$("acPBox").innerHTML=acBrHtml("acP1","Branch 1")+acBrHtml("acP2","Branch 2")+acBrHtml("acP3","Branch 3 (optional)");
+$("acSBox").innerHTML=acBrHtml("acS1","Series part Z₁")+acBrHtml("acSA","Parallel block, branch A")+acBrHtml("acSB","Parallel block, branch B");
+const acFill=(pfx,keys,o)=>{keys.forEach(k=>{const e=$(pfx+k);if(e)e.value=o[k]||""})};
+const acBK=["R","L","C","XL","XC"],acBKs=pre=>pre.flatMap(b=>acBK.map(k=>b+k));
+const ACKEY={R:["V","I","F",...acBK],P:["V","F",...acBKs(["1","2","3"])],S:["V","F",...acBKs(["1","A","B"])],Q:["R","L","C","List"]};
+
+/* ----- drawing helpers ----- */
+const acDefs=p=>ACC.map((x,k)=>`<marker id="${p}${k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:${x}"/></marker>`).join("");
+/* generic phasor diagram: vs = [{x,y,lab,k,txt}] */
+function acPh(vs,pf,ref){
+  const pts=vs.filter(v=>Math.hypot(v.x,v.y)>1e-12),xs=[0,...pts.map(v=>v.x)],ys=[0,...pts.map(v=>v.y)];
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),w=Math.max(x1-x0,1e-12),h=Math.max(y1-y0,1e-12),s=Math.min(290/w,190/h);
+  const ox=40+(290-w*s)/2-x0*s,oy=24+(212-h*s)/2+y1*s;
+  return `<svg class="dia" viewBox="0 0 640 260" role="img" aria-label="Phasor diagram"><defs>${acDefs(pf)}</defs><path d="M30 ${oy}H330M${ox} 16V244" stroke="var(--line)" stroke-width="1.5" fill="none"/>`+
+    (ref?`<text class="halo" x="330" y="252" text-anchor="end" style="fill:var(--muted)">${ref}</text>`:"")+
+    pts.map(v=>{const ex=ox+v.x*s,ey=oy-v.y*s;return `<line x1="${ox}" y1="${oy}" x2="${ex}" y2="${ey}" stroke="${ACC[v.k]}" stroke-width="3.5" marker-end="url(#${pf}${v.k})"/><text class="halo" x="${ex+10}" y="${ey-6}" style="fill:${ACC[v.k]}">${v.lab}</text>`}).join("")+
+    pts.map((v,i)=>`<rect x="380" y="${40+i*30}" width="16" height="16" rx="4" style="fill:${ACC[v.k]}"/><text x="406" y="${53+i*30}">${v.lab} = ${v.txt}</text>`).join("")+`</svg>`;
+}
+function acTri(R,X,Z,th){
+  const ox=60,m=Math.max(R,Math.abs(X),1e-9),s=170/m,up=X>=0,oy=up?215:45,ex=ox+R*s,ey=oy-X*s,k=up?1:2,rr=46,t=th*Math.PI/180;
+  const arc=Math.abs(th)>0.5&&R>0?`<path d="M${ox+rr} ${oy}A${rr} ${rr} 0 0 ${up?0:1} ${ox+rr*Math.cos(t)} ${oy-rr*Math.sin(t)}" fill="none" stroke="var(--muted)" stroke-width="2"/><text class="halo" x="${ox+rr+8}" y="${oy+(up?-8:18)}">θ</text>`:"";
+  const ln=(x1,y1,x2,y2,c,m)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${ACC[c]}" stroke-width="3.5" marker-end="url(#pt${c})"/>`;
+  return `<svg class="dia" viewBox="0 0 640 260" role="img" aria-label="Impedance triangle"><defs>${acDefs("pt")}</defs>`+
+    (R>0?ln(ox,oy,ex,oy,0)+`<text class="halo" x="${(ox+ex)/2}" y="${oy+(up?20:-10)}" text-anchor="middle" style="fill:${ACC[0]}">R</text>`:"")+
+    (Math.abs(X)>1e-12?ln(ex,oy,ex,ey,k)+`<text class="halo" x="${ex+10}" y="${(oy+ey)/2+4}" style="fill:${ACC[k]}">X</text>`:"")+
+    ln(ox,oy,ex,ey,3)+`<text class="halo" x="${(ox+ex)/2-12}" y="${(oy+ey)/2+(up?-10:20)}" text-anchor="end">Z</text>${arc}`+
+    [["R",eng(R,"Ω")],["X",eng(X,"Ω")],["Z",eng(Z,"Ω")],["θ",fmt(th)+"°"]].map((r,i)=>`<text x="380" y="${70+i*34}">${r[0]} = ${r[1]}</text>`).join("")+`</svg>`;
+}
+function acWaves(VR,VL,VC,V,th){
+  const W=640,H=250,x0=50,x1=620,cy=125,m=Math.max(VR,VL,VC,V,1e-9),A=88/m;
+  const cv=[[V,th,3,3.5,"","V"],[VR,0,0,2.5,"","VR"],[VL,90,1,2.5,"","VL"],[VC,-90,2,2.5,"","VC"],[0.6*m,0,4,2.5,"7 5","I"]];
+  const path=(a,p)=>{let d="";for(let i=0;i<=240;i++){const u=i/240;d+=(i?"L":"M")+(x0+u*(x1-x0)).toFixed(1)+" "+(cy-a*A*Math.sin(4*Math.PI*u+p*Math.PI/180)).toFixed(1)}return d};
+  const on=cv.filter(c=>c[0]>1e-9);
+  return `<svg class="dia" viewBox="0 0 ${W} ${H}" role="img" aria-label="Phase waveforms"><path class="sw" d="M${x0} 14V236M${x0} ${cy}H${x1}"/>${on.map(c=>`<path d="${path(c[0],c[1])}" fill="none" stroke="${ACC[c[2]]}" stroke-width="${c[3]}"${c[4]?` stroke-dasharray="${c[4]}"`:""}/>`).join("")}</svg><div class="leg">${on.map(c=>`<span><i style="background:${ACC[c[2]]}"></i>${c[5]}</span>`).join("")}</div><p class="hint">The current amplitude is drawn arbitrarily.</p>`;
+}
+
+/* ----- waveform tab ----- */
+function acWaveSvg(Vp,Vr,f,ph){
+  const W=640,H=250,x0=56,x1=616,cy=124,A=86,n=2,cyc=(x1-x0)/n,ry=A/Math.SQRT2,T=1/f,tt=T>=1?fmt(T)+" s":fmt(T*1000)+" ms";
+  let d="";for(let i=0;i<=240;i++){const u=i/240;d+=(i?"L":"M")+(x0+u*(x1-x0)).toFixed(1)+" "+(cy-A*Math.sin(2*Math.PI*n*u+ph*Math.PI/180)).toFixed(1)}
+  return `<svg class="dia" viewBox="0 0 ${W} ${H}" role="img" aria-label="AC waveform"><path class="sw" d="M${x0} 14V236M${x0} ${cy}H${x1}"/><path d="M${x0} ${cy-ry}H${x1}M${x0} ${cy+ry}H${x1}" fill="none" stroke="var(--ok)" stroke-width="2" stroke-dasharray="6 5"/><path d="${d}" fill="none" stroke="var(--accent)" stroke-width="3.5"/><path d="M${x0+cyc} 238H${x1}M${x0+cyc} 232V244M${x1} 232V244" stroke="var(--muted)" stroke-width="2" fill="none"/><text class="halo" x="${x0+8}" y="${cy-A-8}">+${fmt(Vp)} V</text><text class="halo" x="${x0+8}" y="${cy+A+20}">−${fmt(Vp)} V</text><text class="halo" x="${x1}" y="${cy-ry-6}" text-anchor="end" style="fill:var(--ok)">Vrms = ${fmt(Vr)} V</text><text x="${x0+cyc*1.5}" y="228" text-anchor="middle">T = ${tt}</text></svg>`;
+}
+function acWave(){
+  const o=$("acWOut"),vp=num($("acVp").value),vr=num($("acVr").value),f=num($("acF").value),phs=$("acPh").value.trim().replace(",","."),ph=phs===""?0:Number(phs);
+  if((vp===null)===(vr===null)){o.innerHTML=err("Fill exactly one of Vp and Vrms.");return}
+  if([vp,vr,f].some(x=>x!==null&&(isNaN(x)||x<=0))){o.innerHTML=err(POS);return}
+  if(f===null){o.innerHTML=err("Enter a frequency greater than zero, like 50 or 1k.");return}
+  if(isNaN(ph)){o.innerHTML=err("The phase must be a number, like 30 or -45.");return}
+  const r2=Math.SQRT2,Vp=vp!==null?vp:vr*r2,Vr=vr!==null?vr:vp/r2,w=2*Math.PI*f,T=1/f,tt=T>=1?fmt(T)+" s":fmt(T*1000)+" ms";
+  const main=vp!==null?`Vrms = Vp / √2 = ${fmt(vp)} / 1.414 = ${fmt(Vr)} V`:`Vp = Vrms × √2 = ${fmt(vr)} × 1.414 = ${fmt(Vp)} V`;
+  const eq=`v(t) = ${fmt(Vp)} sin(${fmt(w)} t${ph?(ph>0?" + ":" − ")+fmt(Math.abs(ph))+"°":""})`;
+  const mt=[["Peak voltage Vp",fmt(Vp)+" V"],["RMS voltage Vrms",fmt(Vr)+" V"],["Peak-to-peak Vpp",fmt(2*Vp)+" V"],["Average (half cycle)",fmt(2*Vp/Math.PI)+" V"],["Form factor",fmt(Math.PI/(2*r2))],["Crest factor",fmt(r2)]];
+  o.innerHTML=acWaveSvg(Vp,Vr,f,ph)+`<div class="ans">${E(main)}</div><ol class="steps">`+
+    `<li><b>Peak and RMS:</b> ${E("Vrms = Vp / √2")}</li>`+
+    `<li><b>Angular frequency:</b> ${E(`ω = 2π f = 2π × ${fmt(f)} = ${fmt(w)} rad/s`)}</li>`+
+    `<li><b>Period:</b> ${E(`T = 1 / f = 1 / ${fmt(f)} = ${tt}`)}</li>`+
+    `<li><b>Peak-to-peak and average:</b> ${E(`Vpp = 2 Vp = ${fmt(2*Vp)} V`)} · ${E(`Vavg = 2 Vp / π = ${fmt(2*Vp/Math.PI)} V`)}</li>`+
+    `<li><b>Wave equation:</b> ${E(eq)}</li></ol>`+acMeters(mt);
+}
+
+/* ----- series RC / RL / RLC ----- */
+function acRlc(){
+  const o=$("acROut"),V=num($("acRV").value),I0=num($("acRI").value),f=num($("acRF").value);
+  if([V,I0,f].some(x=>x!==null&&(isNaN(x)||x<=0))){o.innerHTML=err(POS);return}
+  if((V===null)===(I0===null)){o.innerHTML=err("Fill exactly one of V and I.");return}
+  const b=acBr("acR",f);
+  if(b.e){o.innerHTML=err(b.e);return}
+  if(b.empty){o.innerHTML=err("Add at least one of R, L or C.");return}
+  const Zm=cabs(b.Z),th=ang(b.Z);
+  if(Zm<1e-6){o.innerHTML=err("The impedance is zero, so the current would be infinite. Add some resistance.");return}
+  const {R,XL,XC,X}=b,Im=V!==null?V/Zm:I0,Vm=V!==null?V:I0*Zm,VR=Im*R,VL=Im*XL,VC=Im*XC,P=Im*Im*R,Q=Im*Im*X,S=Vm*Im,pf=R/Zm;
+  const f0=b.L>0&&b.C>0?1/(2*Math.PI*Math.sqrt(b.L/1000*b.C/1e6)):null,res=Math.abs(X)<=Math.max(XL,XC)*1e-3,st=res?acSt(0):acSt(-th);
+  const rx=[];
+  if(XL>0)rx.push(E(b.useL?`XL = 2π f L = 2π × ${eng(f,"Hz")} × ${eng(b.L/1000,"H")} = ${eng(XL,"Ω")}`:`XL = ${eng(XL,"Ω")}`));
+  if(XC>0)rx.push(E(b.useC?`XC = 1 / (2π f C) = 1 / (2π × ${eng(f,"Hz")} × ${eng(b.C/1e6,"F")}) = ${eng(XC,"Ω")}`:`XC = ${eng(XC,"Ω")}`));
+  const li=[];
+  if(rx.length)li.push(`<li><b>Reactances:</b> ${rx.join("<br>")}</li>`);
+  li.push(`<li><b>Impedance (rectangular):</b> ${E(`Z = R + j(XL − XC) = ${rect(b.Z,"Ω")}`)}</li>`);
+  li.push(`<li><b>Impedance (polar):</b> ${E(R>0&&Math.abs(X)>1e-12?`Z = √(R² + X²) ∠ tan⁻¹(X / R) = √((${eng(R,"Ω")})² + (${eng(Math.abs(X),"Ω")})²) ∠ tan⁻¹(${eng(X,"Ω")} / ${eng(R,"Ω")}) = ${polar(b.Z,"Ω")}`:`Z = ${polar(b.Z,"Ω")}`)}</li>`);
+  li.push(V!==null
+    ?`<li><b>Ohm's law:</b> ${E(`I = V / Z = ${eng(V,"V")} ∠ 0° / ${eng(Zm,"Ω")} ∠ ${fmt(th)}° = ${eng(Im,"A")} ∠ ${fmt(-th)}°`)}</li>`
+    :`<li><b>Ohm's law:</b> ${E(`Vs = I Z = (${eng(I0,"A")} ∠ 0°)(${eng(Zm,"Ω")} ∠ ${fmt(th)}°) = ${eng(Vm,"V")} ∠ ${fmt(th)}°`)}</li>`);
+  const rel=res?"The current is in phase with the source voltage":th>0?`The current lags the source voltage by ${fmt(th)}°`:`The current leads the source voltage by ${fmt(-th)}°`;
+  li.push(`<li><b>Phase relationships:</b> ${rel}${R>0?"<br>VR is in phase with I":""}${XL>0?"<br>VL leads I by 90°":""}${XC>0?"<br>VC lags I by 90°":""}</li>`);
+  li.push(`<li><b>Power:</b> ${E(`P = I² R = ${eng(P,"W")}`)} · ${E(`Q = I² X = ${eng(Q,"var")}`)} · ${E(`S = V I = ${eng(S,"VA")}`)}</li>`);
+  const mt=[["Impedance Z",eng(Zm,"Ω")],["Current I",eng(Im,"A")],["Source voltage V",eng(Vm,"V")],["Phase angle φ",fmt(th)+"°"],["Power factor",fmt(pf)]];
+  if(R)mt.push(["Voltage across R",eng(VR,"V")]);if(XL>0)mt.push(["Voltage across L",eng(VL,"V")]);if(XC>0)mt.push(["Voltage across C",eng(VC,"V")]);
+  mt.push(["Real power P",eng(P,"W")],["Reactive power Q",eng(Q,"var")],["Apparent power S",eng(S,"VA")]);if(f0)mt.push(["Resonant frequency f₀",eng(f0,"Hz")]);
+  const vs=[{x:VR,y:0,lab:"VR",k:0,txt:eng(VR,"V")},{x:0,y:VL,lab:"VL",k:1,txt:eng(VL,"V")},{x:0,y:-VC,lab:"VC",k:2,txt:eng(VC,"V")},{x:VR,y:VL-VC,lab:"V",k:3,txt:eng(Vm,"V")+" ∠ "+fmt(th)+"°"}];
+  o.innerHTML=acPh(vs,"pa","I ∠ 0°")+`<div class="ans">${E(`Z = ${polar(b.Z,"Ω")} · I = ${eng(Im,"A")} · V = ${eng(Vm,"V")}`)}</div><p><span class="${st[0]}">${st[1]}</span></p><ol class="steps">${li.join("")}</ol>${acMeters(mt)}`+
+    `<h3 class="acx">Impedance triangle</h3>${acTri(R,X,Zm,th)}<h3 class="acx">Waveforms</h3>${acWaves(VR,VL,VC,Vm,th)}`;
+}
+
+/* ----- parallel ----- */
+function acPar(){
+  const o=$("acPOut"),V=num($("acPV").value),f=num($("acPF").value);
+  if(V===null||isNaN(V)||V<=0){o.innerHTML=err("Enter the source voltage, greater than zero.");return}
+  if(f!==null&&(isNaN(f)||f<=0)){o.innerHTML=err(POS);return}
+  const br=[];
+  for(let k=1;k<=3;k++){const b=acBr("acP"+k,f);if(b.e){o.innerHTML=err(b.e);return}if(!b.empty)br.push(b)}
+  if(br.length<2){o.innerHTML=err("Enter at least two branches.");return}
+  if(br.some(b=>cabs(b.Z)<1e-9)){o.innerHTML=err("A branch has zero impedance (a short circuit). Add some resistance.");return}
+  const Y=br.map(b=>cinv(b.Z)),Yt=Y.reduce(cadd),Zt=cinv(Yt),I=Y.map(y=>cscale(y,V)),It=cscale(Yt,V),Im=cabs(It),th=ang(It),P=V*Im*Math.cos(th*Math.PI/180),Q=-V*Im*Math.sin(th*Math.PI/180),S=V*Im,st=acSt(th);
+  const li=[];
+  br.forEach((b,i)=>li.push(`<li><b>Branch ${i+1}:</b> ${E(`Z${sb(i+1)} = ${rect(b.Z,"Ω")} = ${polar(b.Z,"Ω")}`)}<br>${E(`Y${sb(i+1)} = 1 / Z${sb(i+1)} = ${rect(Y[i],"S")} = ${polar(Y[i],"S")}`)}</li>`));
+  li.push(`<li><b>Total admittance:</b> ${E(`Y = ${br.map((_,i)=>"Y"+sb(i+1)).join(" + ")} = ${rect(Yt,"S")} = ${polar(Yt,"S")}`)}</li>`);
+  li.push(`<li><b>Total impedance:</b> ${E(`Z = 1 / Y = ${polar(Zt,"Ω")} = ${rect(Zt,"Ω")}`)}</li>`);
+  li.push(`<li><b>Currents:</b> ${br.map((_,i)=>E(`I${sb(i+1)} = V Y${sb(i+1)} = ${polar(I[i],"A")}`)).join("<br>")}<br>${E(`Itot = V Y = (${eng(V,"V")} ∠ 0°)(${polar(Yt,"S")}) = ${polar(It,"A")}`)}</li>`);
+  li.push(`<li><b>Phase relationships:</b> ${br.map((_,i)=>acRel("I"+sb(i+1),ang(I[i]))).join("<br>")}<br>${acRel("Itot",th)}</li>`);
+  li.push(`<li><b>Equivalent series circuit:</b> ${E(`Z = Z cos θ + j Z sin θ = ${rect(Zt,"Ω")}`)}<br>${E("Req = "+eng(Zt.re,"Ω"))} · ${E("Xeq = "+eng(Math.abs(Zt.im),"Ω"))} ${Math.abs(th)<0.05?"":(Zt.im<0?"(capacitive)":"(inductive)")}</li>`);
+  li.push(`<li><b>Power:</b> ${E(`P = V I cos θ = ${eng(P,"W")}`)} · ${E(`Q = ${eng(Q,"var")}`)} · ${E(`S = V I = ${eng(S,"VA")}`)}</li>`);
+  const mt=[["Total admittance Y",eng(cabs(Yt),"S")],["Total impedance Z",eng(cabs(Zt),"Ω")],["Total current I",eng(Im,"A")],["Current angle θ",fmt(th)+"°"],["Power factor",fmt(Math.cos(th*Math.PI/180))],["Real power P",eng(P,"W")],["Reactive power Q",eng(Q,"var")],["Apparent power S",eng(S,"VA")]];
+  const vs=[...I.map((c,i)=>({x:c.re,y:c.im,lab:"I"+sb(i+1),k:i,txt:polar(c,"A")})),{x:It.re,y:It.im,lab:"Itot",k:4,txt:polar(It,"A")}];
+  o.innerHTML=acPh(vs,"pp","V = "+eng(V,"V")+" ∠ 0°")+`<div class="ans">${E(`Z = ${polar(Zt,"Ω")} · Itot = ${polar(It,"A")}`)}</div><p><span class="${st[0]}">${st[1]}</span></p><ol class="steps">${li.join("")}</ol>${acMeters(mt)}`;
+}
+
+/* ----- series-parallel ----- */
+function acSp(){
+  const o=$("acSOut"),V=num($("acSV").value),f=num($("acSF").value);
+  if(V===null||isNaN(V)||V<=0){o.innerHTML=err("Enter the source voltage, greater than zero.");return}
+  if(f!==null&&(isNaN(f)||f<=0)){o.innerHTML=err(POS);return}
+  const p1=acBr("acS1",f),pa=acBr("acSA",f),pb=acBr("acSB",f),bs=[p1,pa,pb],e=bs.find(b=>b.e);
+  if(e){o.innerHTML=err(e.e);return}
+  if(bs.some(b=>b.empty)){o.innerHTML=err("Fill in the series part Z₁ and both branches of the parallel block.");return}
+  if(bs.some(b=>cabs(b.Z)<1e-9)){o.innerHTML=err("A branch has zero impedance (a short circuit). Add some resistance.");return}
+  const Z1=p1.Z,Ya=cinv(pa.Z),Yb=cinv(pb.Z),Y2=cadd(Ya,Yb);
+  if(cabs(Y2)<1e-12){o.innerHTML=err("The parallel block has infinite impedance (parallel resonance). Change a value.");return}
+  const Z2=cinv(Y2),Zt=cadd(Z1,Z2);
+  if(cabs(Zt)<1e-9){o.innerHTML=err("The impedance is zero, so the current would be infinite. Add some resistance.");return}
+  const It=cscale(cinv(Zt),V),V1=cmul(It,Z1),V2=cmul(It,Z2),Ia=cmul(V2,Ya),Ib=cmul(V2,Yb),Im=cabs(It),th=ang(It),P=V*Im*Math.cos(th*Math.PI/180),Q=-V*Im*Math.sin(th*Math.PI/180),S=V*Im,st=acSt(th);
+  const li=[
+   `<li><b>Series part:</b> ${E(`Z₁ = ${rect(Z1,"Ω")} = ${polar(Z1,"Ω")}`)}</li>`,
+   `<li><b>Parallel block:</b> ${E(`Za = ${polar(pa.Z,"Ω")}`)} · ${E(`Zb = ${polar(pb.Z,"Ω")}`)}<br>${E(`Ya = 1 / Za = ${rect(Ya,"S")}`)}<br>${E(`Yb = 1 / Zb = ${rect(Yb,"S")}`)}<br>${E(`Y₂ = Ya + Yb = ${rect(Y2,"S")} = ${polar(Y2,"S")}`)}<br>${E(`Z₂ = 1 / Y₂ = ${polar(Z2,"Ω")} = ${rect(Z2,"Ω")}`)}</li>`,
+   `<li><b>Total impedance:</b> ${E(`Ztot = Z₁ + Z₂ = ${rect(Zt,"Ω")} = ${polar(Zt,"Ω")}`)}</li>`,
+   `<li><b>Ohm's law:</b> ${E(`Itot = V / Ztot = ${eng(V,"V")} ∠ 0° / ${polar(Zt,"Ω")} = ${polar(It,"A")}`)}</li>`,
+   `<li><b>Voltages:</b> ${E(`V₁ = I Z₁ = ${polar(V1,"V")}`)}<br>${E(`V₂ = I Z₂ = ${polar(V2,"V")}`)}</li>`,
+   `<li><b>Currents:</b> ${E(`Ia = V₂ Ya = ${polar(Ia,"A")}`)}<br>${E(`Ib = V₂ Yb = ${polar(Ib,"A")}`)}</li>`,
+   `<li><b>Phase relationships:</b> ${acRel("Itot",th)}</li>`,
+   `<li><b>Power:</b> ${E(`P = V I cos θ = ${eng(P,"W")}`)} · ${E(`Q = ${eng(Q,"var")}`)} · ${E(`S = V I = ${eng(S,"VA")}`)}</li>`];
+  const mt=[["Total impedance Z",eng(cabs(Zt),"Ω")],["Total current I",eng(Im,"A")],["Current angle θ",fmt(th)+"°"],["Power factor",fmt(Math.cos(th*Math.PI/180))],["Voltage across Z₁",eng(cabs(V1),"V")],["Voltage across the parallel block",eng(cabs(V2),"V")],["Real power P",eng(P,"W")],["Reactive power Q",eng(Q,"var")],["Apparent power S",eng(S,"VA")]];
+  const vs=[{x:V1.re,y:V1.im,lab:"V₁",k:0,txt:polar(V1,"V")},{x:V2.re,y:V2.im,lab:"V₂",k:1,txt:polar(V2,"V")},{x:V,y:0,lab:"V",k:3,txt:eng(V,"V")+" ∠ 0°"}];
+  o.innerHTML=acPh(vs,"ps")+`<div class="ans">${E(`Ztot = ${polar(Zt,"Ω")} · Itot = ${polar(It,"A")}`)}</div><p><span class="${st[0]}">${st[1]}</span></p><ol class="steps">${li.join("")}</ol>${acMeters(mt)}`;
+}
+
+/* ----- frequency effect ----- */
+function acFreq(){
+  const o=$("acQOut"),R=num($("acQR").value),L=num($("acQL").value),C=num($("acQC").value),fl=($("acQList").value||"").split(/[;,\s]+/).filter(Boolean).map(num);
+  if([R,L,C].some(x=>x!==null&&(isNaN(x)||x<0))||fl.some(x=>x!==null&&(isNaN(x)||x<=0))){o.innerHTML=err(POS);return}
+  if(!(R>0||L>0||C>0)){o.innerHTML=err("Add at least one of R, L or C.");return}
+  if(fl.length<2||fl.length>6){o.innerHTML=err("Enter 2 to 6 frequencies, separated by commas, like 10k, 20k, 30k.");return}
+  const r=R||0,rows=fl.map(f=>{const XL=L>0?2*Math.PI*f*L/1000:0,XC=C>0?1e6/(2*Math.PI*f*C):0,X=XL-XC,Z=cx(r,X);return{f,XL,XC,X,Z,m:cabs(Z),t:ang(Z)}});
+  if(rows.some(x=>x.m<1e-9)){o.innerHTML=err("The impedance is zero, so the current would be infinite. Add some resistance.");return}
+  const tr=a=>a.every((v,i)=>!i||v>a[i-1])?"↑":a.every((v,i)=>!i||v<a[i-1])?"↓":"↕";
+  const tt=[];if(L>0)tt.push("XL "+tr(rows.map(x=>x.XL)));if(C>0)tt.push("XC "+tr(rows.map(x=>x.XC)));tt.push("Z "+tr(rows.map(x=>x.m)),"|θ| "+tr(rows.map(x=>Math.abs(x.t))));
+  const tbl=`<div class="tw"><table><tr><th>Frequency</th><th>XL</th><th>XC</th><th>Z</th><th>θ</th></tr>${rows.map(x=>`<tr><td>${eng(x.f,"Hz")}</td><td>${eng(x.XL,"Ω")}</td><td>${eng(x.XC,"Ω")}</td><td>${eng(x.m,"Ω")}</td><td>${fmt(x.t)}°</td></tr>`).join("")}</table></div>`;
+  const vs=rows.map((x,i)=>({x:r,y:x.X,lab:"Z"+sb(i+1),k:i%6,txt:polar(x.Z,"Ω")}));
+  o.innerHTML=`<div class="ans">${E(tt.join(" · "))} — As the frequency increases:</div>`+tbl+`<h3 class="acx">Impedance triangle</h3>`+acPh(vs,"pq","R = "+eng(r,"Ω"));
+}
+
+/* ----- examples (taken from the lecture) ----- */
+const ACR=[{V:"10",F:"1.5k",R:"2.2k",C:"0.022"},{I:"0.2m",F:"1k",R:"10k",C:"0.01"},{I:"0.2m",F:"10k",R:"10k",L:"100"},{V:"10",F:"10k",R:"1k",L:"20"},{V:"10",R:"56",XC:"100"},{V:"10",F:"1000",R:"10",L:"25.33",C:"1"}];
+const ACP=[{V:"10",F:"1k","1R":"330","2C":"0.22"},{V:"10",F:"1.5k","1R":"2.2k","2C":"0.022"},{V:"12","1R":"220","2XC":"150"},{V:"10",F:"1.5k","1R":"2.2k","2L":"150"},{V:"12","1R":"220","2XL":"150"},{V:"2",F:"2M","1R":"33","1C":"0.001","2R":"47","2C":"0.0022"},{V:"10","1R":"18k","2XC":"27k"}];
+const ACS=[{V:"10",F:"5k","1R":"1k","1C":"0.1",AR:"680",BC:"0.047"},{V:"10",F:"500k","1R":"4.7k","1L":"2.5",AR:"3.3k",BL:"1"}];
+const ACQ=[{R:"1k",L:"20",List:"10k, 20k, 30k"},{R:"1k",C:"0.01",List:"1k, 5k, 10k"}];
+const ACM={wave:"acW",rlc:"acR",par:"acP",sp:"acS",fr:"acQ"};
+document.querySelectorAll("#acMode button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("#acMode button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  Object.keys(ACM).forEach(k=>$(ACM[k]).hidden=k!==b.dataset.m);
+});
+$("acWGo").onclick=acWave;
+$("acWEx").onclick=()=>{const e=[{p:"",r:"220",f:"50",h:""},{p:"12",r:"",f:"1k",h:"30"}][AC.wx++%2];$("acVp").value=e.p;$("acVr").value=e.r;$("acF").value=e.f;$("acPh").value=e.h;acWave()};
+$("acRGo").onclick=acRlc;$("acPGo").onclick=acPar;$("acSGo").onclick=acSp;$("acQGo").onclick=acFreq;
+$("acREx").onclick=()=>{acFill("acR",ACKEY.R,ACR[AC.rx++%ACR.length]);acRlc()};
+$("acPEx").onclick=()=>{acFill("acP",ACKEY.P,ACP[AC.px++%ACP.length]);acPar()};
+$("acSEx").onclick=()=>{acFill("acS",ACKEY.S,ACS[AC.sx++%ACS.length]);acSp()};
+$("acQEx").onclick=()=>{acFill("acQ",ACKEY.Q,ACQ[AC.qx++%ACQ.length]);acFreq()};
+acFill("acR",ACKEY.R,ACR[0]);acFill("acP",ACKEY.P,ACP[0]);acFill("acS",ACKEY.S,ACS[0]);acFill("acQ",ACKEY.Q,ACQ[0]);
+acWave();acRlc();acPar();acSp();acFreq();
+/* ---------- demo accounts (saved on this device only) ---------- */
+const AU={mode:"in"};
+const stSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let USERS={};try{USERS=JSON.parse(localStorage.getItem("scc.users")||"{}")}catch(e){}
+const rndSalt=()=>{const a=new Uint8Array(16);try{crypto.getRandomValues(a)}catch(e){for(let i=0;i<16;i++)a[i]=Math.floor(Math.random()*256)}return[...a].map(x=>x.toString(16).padStart(2,"0")).join("")};
+async function hashPw(pw,salt){
+  try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(salt+":"+pw));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+  catch(e){let h=5381;const t=salt+":"+pw;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return"x"+(h>>>0).toString(16)}
+}
+function authMode(m){
+  AU.mode=m;const up=m==="up";
+  document.querySelectorAll("#aTabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.a===m));
+  $("aTitle").textContent=up?"Create account":"Sign in";
+  $("aSub").textContent=up?"Create an account to start using Smart Circuit.":"Sign in to continue to your workspace.";
+  $("aGo").textContent=up?"Create account":"Sign in";
+  $("aPw2L").hidden=!up;$("aPw").autocomplete=up?"new-password":"current-password";$("aErr").innerHTML="";
+}
+function authIn(email){
+  try{localStorage.setItem("scc.session",email)}catch(e){}
+  document.documentElement.dataset.auth="in";$("who").textContent=email;
+  ["aEmail","aPw","aPw2"].forEach(i=>$(i).value="");$("aErr").innerHTML="";
+  nav("dash");
+}
+function authOut(){
+  try{localStorage.removeItem("scc.session")}catch(e){}
+  $("who").textContent="";document.documentElement.dataset.auth="out";authMode("in");
+}
+async function authSubmit(){
+  const email=$("aEmail").value.trim().toLowerCase(),pw=$("aPw").value,up=AU.mode==="up",e=$("aErr");
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){e.innerHTML=err("Enter a valid email address.");return}
+  if(!pw){e.innerHTML=err("Enter your password.");return}
+  if(up&&pw.length<8){e.innerHTML=err("Password must be at least 8 characters.");return}
+  if(up&&pw!==$("aPw2").value){e.innerHTML=err("Passwords do not match.");return}
+  $("aGo").disabled=true;
+  try{
+    if(up){
+      if(USERS[email]){e.innerHTML=err("This email is already registered. Try signing in.");return}
+      const salt=rndSalt();USERS[email]={salt,hash:await hashPw(pw,salt),created:Date.now()};
+      stSet("scc.users",JSON.stringify(USERS));
+    }else{
+      const u=USERS[email];
+      if(!u||u.hash!==await hashPw(pw,u.salt)){e.innerHTML=err("Wrong email or password.");return}
+    }
+    authIn(email);
+  }finally{$("aGo").disabled=false}
+}
+document.querySelectorAll("#aTabs button").forEach(b=>b.onclick=()=>authMode(b.dataset.a));
+$("aGo").onclick=authSubmit;
+["aEmail","aPw","aPw2"].forEach(i=>$(i).addEventListener("keydown",ev=>{if(ev.key==="Enter")authSubmit()}));
+$("aShow").onclick=()=>{const t=$("aPw").type==="password";$("aPw").type=t?"text":"password";$("aPw2").type=t?"text":"password";$("aShow").textContent=t?"Hide password":"Show password"};
+$("authLang").onclick=()=>{$("langBtn").click();$("authLang").textContent=$("langBtn").textContent};
+$("authLang").textContent=$("langBtn").textContent;
+$("logoutNav").onclick=authOut;$("setOut").onclick=authOut;
+try{const sx=localStorage.getItem("scc.session");if(sx&&USERS[sx])$("who").textContent=sx}catch(e){}
+nav("dash");
+var appReady=true;
+</script>
+</body>
+</html>
